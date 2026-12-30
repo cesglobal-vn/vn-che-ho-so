@@ -8,7 +8,7 @@ import unicodedata
 from pathlib import Path
 
 from . import duyet
-from .doc_file import DUOI, doc
+from .doc_file import ANH, DUOI, BanDoc, doc
 from .kho import MA, Kho, LoiChe, che, khoi_phuc, thanh_so, tim_het
 
 GOC, KET_QUA, LAM_VIEC = "ho-so-goc", "ket-qua", "lam-viec"
@@ -60,21 +60,35 @@ def chon(du_an: Path, tu_khoa: str) -> tuple[str, Path]:
     return nhat[0], hs[nhat[0]]
 
 
+def _doc_co_nho(kho: Kho, p: Path, van_tay: str) -> BanDoc:
+    """Đọc scan mất vài giây mỗi trang nên giữ lại chữ đã đọc, cùng chỗ với bảng mã."""
+    if p.suffix.lower() not in ANH | {".pdf"}:
+        return doc(p)
+    f = kho.thu_muc / "chu-tu-scan" / f"{van_tay}.json"
+    if f.is_file():
+        return BanDoc(**json.loads(f.read_text(encoding="utf-8")))
+    d = doc(p)
+    if d.quet:
+        f.parent.mkdir(exist_ok=True)
+        f.write_text(json.dumps(vars(d), ensure_ascii=False), encoding="utf-8")
+    return d
+
+
 def doc_da_che(du_an: Path, ho_so: str, phan: int = 1) -> dict:
     ma, p = chon(du_an, ho_so)
     van_tay = hashlib.sha256(p.read_bytes()).hexdigest()
-    chu, luu_y = doc(p)
-    chu = unicodedata.normalize("NFC", chu)
     kho = Kho(du_an)
+    ban = _doc_co_nho(kho, p, van_tay)
+    chu, luu_y = unicodedata.normalize("NFC", ban.chu), ban.luu_y
     b = kho.xem()
     if van_tay not in b["da_duyet"]:
         thay, muc = set(), []
-        for d in tim_het(chu, b):
+        for d in tim_het(chu, b, quet=ban.quet):
             v = " ".join(chu[d.dau : d.cuoi].split())
             if v.casefold() not in thay:
                 thay.add(v.casefold())
                 muc.append({"loai": d.loai, "gia_tri": v})
-        kq = duyet.hoi(p.name, chu, muc, luu_y, b["khong_che"])
+        kq = duyet.hoi(p.name, chu, muc, luu_y, b["khong_che"], str(p) if ban.quet else None, ban.nghi_ngo)
         with kho.mo() as b:
             from .kho import _khoa_gia_tri, ma_cua
 
@@ -85,7 +99,7 @@ def doc_da_che(du_an: Path, ho_so: str, phan: int = 1) -> dict:
                 ma_cua(b, m["loai"], m["gia_tri"])
             b["da_duyet"][van_tay] = {"ho_so": ma, "so_muc": len(kq["che"])}
     with kho.mo() as b:
-        da_che = che(chu, tim_het(chu, b), b)
+        da_che = che(chu, tim_het(chu, b, quet=ban.quet), b)
     khuc = _chia(da_che)
     if not 1 <= phan <= len(khuc):
         raise LoiChe(f"Hồ sơ có {len(khuc)} phần, không có phần {phan}.")

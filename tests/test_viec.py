@@ -74,7 +74,7 @@ def test_nguoi_dung_tu_choi_thi_khong_gui(du_an, monkeypatch):
 
 
 def test_them_va_bo_cho_che(du_an, monkeypatch):
-    def hoi(ten, chu, muc, luu_y, khong_che):
+    def hoi(ten, chu, muc, luu_y, khong_che, anh=None, nghi_ngo=None):
         return {"che": muc + [{"loai": "KHAC", "gia_tri": "Tạm ứng 20%"}], "khong_che": []}
     monkeypatch.setattr(duyet, "hoi", hoi)
     assert "20%" not in viec.doc_da_che(du_an, "trúc lâm")["noi_dung"]
@@ -139,9 +139,10 @@ def test_pdf_co_chu(du_an):
     assert "180 ngày" in r["noi_dung"]
 
 
-def test_pdf_scan_bi_tu_choi(du_an):
+def test_scan_chua_co_bo_doc_thi_bao_ro(du_an, monkeypatch):
+    monkeypatch.setenv("CHE_HO_SO_OCR", str(du_an))
     _pdf(du_an / "ho-so-goc" / "ban-quet.pdf", "")
-    with pytest.raises(LoiChe, match="scan"):
+    with pytest.raises(LoiChe, match="tai-ocr"):
         viec.doc_da_che(du_an, "ban quet")
 
 

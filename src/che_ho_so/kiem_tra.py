@@ -56,6 +56,18 @@ def _model() -> bool:
     return any("Đỗ Giả" in x["gia_tri"] for x in json.loads(ra))
 
 
+def _ocr() -> bool:
+    from PIL import Image, ImageDraw, ImageFont
+
+    from . import ocr
+
+    if not ocr.co_san():
+        return False
+    a = Image.new("RGB", (1400, 300), "white")
+    ImageDraw.Draw(a).text((60, 100), "HD 88/2026", font=ImageFont.load_default(72), fill="black")
+    return "88/2026" in ocr.doc_anh([(a, 300)])[0]["chu"]
+
+
 def chay(du_an: Path) -> int:
     dat = True
     for ten, f in (("Che và trả lại số thật", _che), ("Khóa hồ sơ gốc", lambda: _khoa(du_an)), ("Công cụ cho Claude", lambda: _server(du_an)), ("Cửa sổ duyệt", _cua_so)):
@@ -69,6 +81,11 @@ def chay(du_an: Path) -> int:
         co = _model()
     except Exception:
         co = False
+    try:
+        doc = _ocr()
+    except Exception:
+        doc = False
+    print("[ĐẠT] Đọc file scan" if doc else "[BỎ QUA] Chưa đọc được file scan, các loại file khác vẫn dùng được.")
     print("[ĐẠT] Model tìm thêm" if co else "[BỎ QUA] Model tìm thêm chưa có hoặc không chạy được, công cụ chỉ dùng quy tắc.")
     if dat:
         print(f"\nDùng được. Bỏ hồ sơ vào {du_an / 'ho-so-goc'}\nMở phiên MỚI trong Claude Code tại thư mục {du_an}, đồng ý tin cậy thư mục và bật che-ho-so.")

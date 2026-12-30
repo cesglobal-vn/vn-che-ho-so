@@ -85,9 +85,9 @@ def ma_cua(b: dict, loai: str, gia_tri: str) -> str:
     return f"[{loai}_{n}]"
 
 
-def tim_het(chu: str, b: dict, chi_so: bool = False) -> list[Doan]:
+def tim_het(chu: str, b: dict, chi_so: bool = False, quet: bool = False) -> list[Doan]:
     """Quy tắc cộng với mọi giá trị đã duyệt trước đó, trừ chỗ người dùng nói không cần che."""
-    ds = tim(chu, chi_so)
+    ds = tim(chu, chi_so, quet)
     for m, v in b["ma"].items():
         loai = m.rsplit("_", 1)[0]
         ds += [Doan(*x.span(), loai) for x in mau_gia_tri(v).finditer(chu)]

@@ -2,7 +2,7 @@
 
 Để Claude Code làm việc với hợp đồng, biên bản, dự toán mà không nhận được số thật. Mọi bước che chạy trên máy.
 
-> Bản thử nghiệm 0.2. Quy tắc vẫn có thể sót. Chưa dùng cho hồ sơ thật khi chưa tự kiểm tra; không dùng cho hồ sơ thuộc diện mật.
+> Bản thử nghiệm 0.3. Quy tắc vẫn có thể sót. Chưa dùng cho hồ sơ thật khi chưa tự kiểm tra; không dùng cho hồ sơ thuộc diện mật.
 
 ## Cách hoạt động
 
@@ -46,7 +46,7 @@ irm https://raw.githubusercontent.com/cesglobal-vn/vn-che-ho-so/main/cai-dat.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\cai-dat-che-ho-so.ps1"
 ```
 
-   Lệnh thứ hai tải khoảng 500 MB: chạy nền hoặc đặt thời gian chờ 10 phút. Người dùng muốn thư mục khác thì thêm `-DuAn "đường dẫn"`; máy yếu hoặc mạng chậm thì thêm `-KhongModel`.
+   Lệnh thứ hai tải khoảng 550 MB: chạy nền hoặc đặt thời gian chờ 10 phút. Người dùng muốn thư mục khác thì thêm `-DuAn "đường dẫn"`; máy yếu hoặc mạng chậm thì thêm `-KhongModel`.
 
 2. macOS (chưa thử trên máy thật, báo trước cho người dùng):
 
@@ -54,7 +54,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\cai-dat-che-ho-so.ps1
 curl -fsSL https://raw.githubusercontent.com/cesglobal-vn/vn-che-ho-so/main/cai-dat.sh -o ~/cai-dat-che-ho-so.sh && sh ~/cai-dat-che-ho-so.sh
 ```
 
-3. Đọc phần kiểm tra ở cuối. Có dòng `[LỖI]` hoặc `CHƯA DÙNG ĐƯỢC` thì nói rõ là chưa dùng được, không tự sửa cài đặt khóa. Chỉ có `[BỎ QUA] Model` thì vẫn dùng được, độ chính xác thấp hơn.
+3. Đọc phần kiểm tra ở cuối. Có dòng `[LỖI]` hoặc `CHƯA DÙNG ĐƯỢC` thì nói rõ là chưa dùng được, không tự sửa cài đặt khóa. Chỉ có dòng `[BỎ QUA]` thì vẫn dùng được, độ chính xác thấp hơn.
 4. Nhắc người dùng mở phiên mới tại thư mục vừa tạo. Không đọc hồ sơ của họ trong phiên đang cài, vì phiên này chưa có khóa.
 
 ### Cập nhật, tạo thêm dự án
@@ -77,8 +77,18 @@ Model [GLiNER PII bản nén](https://huggingface.co/blinzl/gliner_multi_pii-v1-
 |---|---|
 | Word `.docx` | Không đọc ảnh, hộp chữ, ghi chú; công cụ sẽ báo |
 | Excel `.xlsx` | Bỏ qua sheet ẩn; số trong cột tiền và số từ 100.000 được che |
-| PDF có chữ | Bản scan bị từ chối |
+| PDF có chữ | |
+| PDF scan, ảnh `.jpg` `.png` `.tif` | Đọc chữ bằng Tesseract trên máy, xem mục dưới |
 | `.txt`, `.md`, `.csv` | |
+
+## File scan
+
+Ảnh được làm sạch (lọc mực đỏ của dấu mộc, chỉnh thẳng, phóng to) rồi đọc chữ ngay trên máy; ảnh không gửi đi. Cửa sổ duyệt hiện ảnh gốc bên cạnh chữ đọc được, từ máy đọc không chắc thì tô hồng. Quy tắc che cho scan rộng hơn, nên sẽ che dư nhiều hơn.
+
+- **Số liệu đọc từ scan có thể sai.** Luôn đối chiếu số tiền, số tài khoản trong file kết quả với bản gốc.
+- Chữ viết tay, bảng phức tạp, dấu mộc xanh hoặc đen đè lên chữ: kết quả kém.
+- Ảnh nằm trong file Word chưa được đọc.
+- Chữ đã đọc được lưu cùng chỗ với bảng mã để lần sau không phải đọc lại.
 
 ## Giới hạn
 
@@ -103,4 +113,4 @@ uv run pytest
 
 ## Tác giả
 
-CES AI Security, CES Global. Giấy phép MIT. Model GLiNER PII do urchade và blinzl phát hành theo Apache-2.0, được tải riêng khi cài.
+CES AI Security, CES Global. Giấy phép MIT. Model GLiNER PII do urchade và blinzl phát hành, bộ đọc chữ tiếng Việt của dự án Tesseract; cả hai theo Apache-2.0, được tải riêng khi cài.

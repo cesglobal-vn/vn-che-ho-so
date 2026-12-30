@@ -55,6 +55,17 @@ _MAU: list[tuple[str, str, bool]] = [
     ("DIA_CHI", r"(?:địa chỉ|địa điểm(?: xây dựng)?|trụ sở(?: chính)?)(?: [^\n:]{0,15})?\s*[:：]\s*([^\n;|]+)", True),
     ("DIA_CHI", rf"(?<!\w)(?:số\s+)?\d+[\w/]*\s+(?:đường|phố)\s+{CUM}(?:,\s*{CUM})*", False),
 ]
+# Bản scan hay đọc sai ký tự nên che rộng tay hơn: mọi chuỗi từ 6 chữ số, mọi thứ giống email hoặc địa chỉ web.
+# Sai một dấu trong "Cổ phần" là mất tên công ty, nên sau "Công ty", "Bên A" thì che trọn tới dấu câu.
+_MAU_QUET: list[tuple[str, str, bool]] = [
+    ("TEN_DON_VI", r"(?<!\w)(?:c[ôoồốổ]ng ty|cty|t[ậaâ]p đo[àaá]n|li[êe]n danh|ban ql[dđ]a)\s[^,;:()\n]{3,90}", True),
+    ("TEN_DON_VI", r"(?<!\w)(?:b[êe]n [a-d]|ch[ủuú] đ[ầaâấ]u t[ưu]|nh[àaá] th[ầaâấ]u)\s*[:：]\s*([^,;()\n]{3,90})", True),
+    ("TEN_NGUOI", r"(?<!\w)(?:[ôo]ng|b[àaá])(?:/b[àaá])?\s*[:：]?\s+((?-i:[^\W\d_a-zà-ỹ])\w*(?:\s+(?-i:[^\W\d_a-zà-ỹ])\w*){1,5})", True),
+    ("EMAIL", r"\S*@\S*\w", False),
+    ("EMAIL", r"[^\s,;]+\.(?:vn|com|net|org|edu|gov)(?!\w)", True),
+    ("KHAC", r"(?<![\w/.\-])(?!\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4}(?!\w))(?=(?:\D{0,2}\d){6})[\dOolIS§|(][\dOolIS§|()., /\-]{4,}[\dOolIS§|)]", False),
+]
+QUY_TAC_QUET = [(loai, re.compile(m, re.I if i else 0)) for loai, m, i in _MAU_QUET]
 QUY_TAC = [(loai, re.compile(m, re.I if i else 0)) for loai, m, i in _MAU]
 # Từ mở đầu bằng chữ hoa nhưng là từ thường, không phải tên riêng.
 BO_QUA = re.compile(
@@ -63,9 +74,9 @@ BO_QUA = re.compile(
 SO_CO_DINH = {"EMAIL", "TAI_KHOAN", "MST", "CCCD", "DIEN_THOAI", "SO_HOP_DONG", "SO_TIEN"}
 
 
-def tim(chu: str, chi_so: bool = False) -> list[Doan]:
+def tim(chu: str, chi_so: bool = False, quet: bool = False) -> list[Doan]:
     ra = []
-    for loai, mau in QUY_TAC:
+    for loai, mau in QUY_TAC + (QUY_TAC_QUET if quet else []):
         if chi_so and loai not in SO_CO_DINH:
             continue
         for m in mau.finditer(chu):

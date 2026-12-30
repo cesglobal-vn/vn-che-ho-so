@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -19,7 +20,7 @@ TEN_LOAI = {
 }
 
 
-def hoi(ten_file: str, chu: str, muc: list[dict], luu_y: list[str], khong_che: list[str]) -> dict:
+def hoi(ten_file: str, chu: str, muc: list[dict], luu_y: list[str], khong_che: list[str], anh: str | None = None, nghi_ngo: list[str] | None = None) -> dict:
     """muc: [{'loai','gia_tri'}]. Trả về {'che': [...], 'khong_che': [...]}. Đóng cửa sổ là không cho đọc."""
     if os.environ.get("CHE_HO_SO_TU_DUYET") == "1":  # chỉ dùng khi chạy kiểm thử
         if mo_hinh.co_san():
@@ -28,7 +29,7 @@ def hoi(ten_file: str, chu: str, muc: list[dict], luu_y: list[str], khong_che: l
         return {"che": muc, "khong_che": []}
     r = subprocess.run(
         [sys.executable, "-m", "che_ho_so.duyet"],
-        input=json.dumps({"ten": ten_file, "chu": chu, "muc": muc, "luu_y": luu_y, "khong_che": khong_che}).encode(),
+        input=json.dumps({"ten": ten_file, "chu": chu, "muc": muc, "luu_y": luu_y, "khong_che": khong_che, "anh": anh, "nghi_ngo": nghi_ngo or []}).encode(),
         capture_output=True,
         env={**os.environ, "PYTHONIOENCODING": "utf-8"},
     )
@@ -54,8 +55,8 @@ def _cua_so(dl: dict) -> dict | None:
     g.attributes("-topmost", True)
     g.after(1500, lambda: g.attributes("-topmost", False))
     chu_font, nho = ("Segoe UI", 11), ("Segoe UI", 10)
-    tk.Label(g, text="Những chỗ tô vàng sẽ được thay bằng mã. Đúng chưa?", font=("Segoe UI", 15, "bold"), anchor="w", justify="left", wraplength=rong - 40).pack(fill="x", padx=16, pady=(14, 0))
-    tk.Label(g, text=f"{dl['ten']}   Bấm vào một dòng bên phải để bật hoặc tắt. Bôi đen chữ bên trái rồi bấm Che thêm nếu còn sót.", font=nho, fg="#475467", anchor="w", justify="left", wraplength=rong - 40).pack(fill="x", padx=16)
+    tk.Label(g, text="Những chỗ tô vàng sẽ được thay bằng mã. Đúng chưa?" + ("  Chữ tô hồng là máy đọc không chắc." if dl["anh"] else ""), font=("Segoe UI", 15, "bold"), anchor="w", justify="left", wraplength=rong - 40).pack(fill="x", padx=16, pady=(14, 0))
+    tk.Label(g, text=f"{dl['ten']}   Bấm vào một dòng bên phải để bật hoặc tắt. Còn sót thì bôi đen chữ rồi bấm Che thêm.", font=nho, fg="#475467", anchor="w", justify="left", wraplength=rong - 40).pack(fill="x", padx=16)
     if dl["luu_y"]:
         tk.Label(g, text="Lưu ý: " + " ".join(dl["luu_y"]), font=nho, fg="#A84F2F", anchor="w", justify="left", wraplength=rong - 40).pack(fill="x", padx=16)
 
@@ -64,7 +65,55 @@ def _cua_so(dl: dict) -> dict | None:
     than = tk.PanedWindow(g, orient="horizontal", sashwidth=8)
     than.pack(fill="both", expand=True, padx=16, pady=(10, 0))
     trai, phai = tk.Frame(than), tk.Frame(than)
-    than.add(trai, width=int(rong * 0.58), minsize=int(320 * k))
+    xem_trang = lambda n: None  # noqa: E731
+    if dl["anh"]:
+        from pathlib import Path
+
+        from PIL import Image, ImageTk
+
+        from .doc_file import anh_trang
+
+        khung = tk.Frame(than)
+        than.add(khung, width=int(rong * 0.36), minsize=int(240 * k))
+        thanh = tk.Frame(khung)
+        thanh.pack(fill="x")
+        tam = tk.Canvas(khung, bg="#667085", highlightthickness=0)
+        tc = ttk.Scrollbar(khung, command=tam.yview)
+        tam.configure(yscrollcommand=tc.set)
+        tc.pack(side="right", fill="y")
+        tam.pack(fill="both", expand=True)
+        tong = max(1, dl["chu"].count("--- Trang "))
+        nay = {"n": 0, "phong": 1.0}
+
+        def xem_trang(n: int, ep: bool = False) -> None:
+            n = max(1, min(tong, n))
+            if n == nay["n"] and not ep:
+                return
+            nay["n"] = n
+            a = anh_trang(Path(dl["anh"]), n, 170)
+            w = max(200, int((tam.winfo_width() or int(rong * 0.36)) * nay["phong"]))
+            a = a.resize((w, a.height * w // a.width), Image.LANCZOS)
+            nay["anh"] = ImageTk.PhotoImage(a)
+            tam.delete("all")
+            tam.create_image(0, 0, image=nay["anh"], anchor="nw")
+            tam.configure(scrollregion=(0, 0, w, a.height))
+            nhan.config(text=f"Bản gốc, trang {n}/{tong}")
+
+        def phong(x: float) -> None:
+            nay["phong"] = max(1.0, min(3.0, nay["phong"] * x))
+            xem_trang(nay["n"], True)
+
+        tk.Button(thanh, text="‹", font=chu_font, command=lambda: xem_trang(nay["n"] - 1), padx=8).pack(side="left")
+        nhan = tk.Label(thanh, font=nho)
+        nhan.pack(side="left", padx=6)
+        tk.Button(thanh, text="›", font=chu_font, command=lambda: xem_trang(nay["n"] + 1), padx=8).pack(side="left")
+        tk.Button(thanh, text="Phóng to", font=nho, command=lambda: phong(1.4)).pack(side="right")
+        tk.Button(thanh, text="Thu nhỏ", font=nho, command=lambda: phong(1 / 1.4)).pack(side="right")
+        tam.bind("<MouseWheel>", lambda e: tam.yview_scroll(-1 if e.delta > 0 else 1, "units"))
+        tam.bind("<ButtonPress-1>", lambda e: tam.scan_mark(e.x, e.y))
+        tam.bind("<B1-Motion>", lambda e: tam.scan_dragto(e.x, e.y, gain=1))
+        g.after(200, lambda: xem_trang(1, True))
+    than.add(trai, width=int(rong * (0.34 if dl["anh"] else 0.58)), minsize=int(320 * k))
     than.add(phai, minsize=int(280 * k))
     vb = tk.Text(trai, wrap="word", font=chu_font, padx=12, pady=10, spacing1=2)
     cu = ttk.Scrollbar(trai, command=vb.yview)
@@ -73,7 +122,13 @@ def _cua_so(dl: dict) -> dict | None:
     vb.pack(fill="both", expand=True)
     vb.insert("1.0", dl["chu"])
     vb.configure(state="disabled")
+    vb.tag_configure("ngo", background="#FBC8D4")
     vb.tag_configure("che", background="#FFE08A")
+    vb.tag_configure("ngo_che", underline=True, underlinefg="#C01048")
+    for w in dl["nghi_ngo"]:
+        for x in re.finditer(rf"(?<!\w){re.escape(w)}(?!\w)", dl["chu"]):
+            vb.tag_add("ngo", f"1.0+{x.start()}c", f"1.0+{x.end()}c")
+            vb.tag_add("ngo_che", f"1.0+{x.start()}c", f"1.0+{x.end()}c")
     ds = ttk.Treeview(phai, columns=("bat", "loai", "gt"), show="headings", selectmode="browse")
     for c, t, w in (("bat", "Che", 46), ("loai", "Loại", 128), ("gt", "Nội dung", 240)):
         ds.heading(c, text=t)
@@ -108,6 +163,7 @@ def _cua_so(dl: dict) -> dict | None:
             ve()
             if v:
                 vb.see(f"1.0+{v.start()}c")
+                xem_trang(max(1, dl["chu"].count("--- Trang ", 0, v.start())))
 
     def them(_=None) -> None:
         try:

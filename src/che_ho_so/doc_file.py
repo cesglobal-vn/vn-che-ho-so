@@ -1,29 +1,40 @@
-"""Đọc Word, Excel, PDF có chữ, văn bản thuần thành chữ. Không gửi ảnh, không đoán bản scan."""
+"""Đọc Word, Excel, PDF, ảnh scan, văn bản thuần thành chữ. Ảnh chỉ được đọc trên máy, không gửi đi."""
 from __future__ import annotations
 
 import datetime
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .kho import LoiChe
 
-DUOI = {".docx", ".xlsx", ".xlsm", ".pdf", ".txt", ".md", ".csv"}
+ANH = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
+DUOI = {".docx", ".xlsx", ".xlsm", ".pdf", ".txt", ".md", ".csv"} | ANH
 
 
-def doc(p: Path) -> tuple[str, list[str]]:
-    """Trả về (nội dung, các lưu ý về phần không đọc được)."""
+@dataclass
+class BanDoc:
+    chu: str
+    luu_y: list[str] = field(default_factory=list)
+    quet: bool = False
+    nghi_ngo: list[str] = field(default_factory=list)
+
+
+def doc(p: Path) -> BanDoc:
     d = p.suffix.lower()
     if d not in DUOI:
-        raise LoiChe(f"Chưa hỗ trợ loại file {d or 'không có đuôi'}. Dùng Word .docx, Excel .xlsx, PDF có chữ, .txt, .md, .csv.")
+        raise LoiChe(f"Chưa hỗ trợ loại file {d or 'không có đuôi'}. Dùng Word .docx, Excel .xlsx, PDF, ảnh .jpg .png .tif, .txt, .md, .csv.")
     if d == ".docx":
-        return _word(p)
+        return BanDoc(*_word(p))
     if d in (".xlsx", ".xlsm"):
-        return _excel(p)
+        return BanDoc(*_excel(p))
     if d == ".pdf":
         return _pdf(p)
+    if d in ANH:
+        return _scan([(1, "")], lambda i: _mo_anh(p, i), _so_trang_anh(p))
     tho = p.read_bytes()
     for ma in ("utf-8-sig", "utf-16" if tho[:2] in (b"\xff\xfe", b"\xfe\xff") else "cp1258"):
         try:
-            return tho.decode(ma), []
+            return BanDoc(tho.decode(ma))
         except UnicodeDecodeError:
             continue
     raise LoiChe("Không đọc được bảng mã chữ của file. Hãy lưu lại dạng UTF-8.")
@@ -120,16 +131,64 @@ def _excel(p: Path) -> tuple[str, list[str]]:
     return "\n".join(ra), sorted(set(luu_y))
 
 
-def _pdf(p: Path) -> tuple[str, list[str]]:
+def _mo_anh(p: Path, trang: int):
+    from PIL import Image, ImageOps
+
+    a = Image.open(p)
+    a.seek(trang - 1)
+    dpi = float((a.info.get("dpi") or (0, 0))[0])
+    a = ImageOps.exif_transpose(a).convert("RGB")
+    if not 100 <= dpi <= 1200:  # ảnh chụp điện thoại không ghi DPI đúng: coi như chụp trọn một trang A4
+        dpi = min(a.size) / 8.27
+    return a, dpi
+
+
+def _so_trang_anh(p: Path) -> int:
+    from PIL import Image
+
+    with Image.open(p) as a:
+        return getattr(a, "n_frames", 1)
+
+
+def anh_trang(p: Path, trang: int, dpi: int = 300):
+    """Ảnh một trang để đọc chữ hoặc để cửa sổ duyệt cho người dùng đối chiếu."""
+    if p.suffix.lower() in ANH:
+        return _mo_anh(p, trang)[0]
     import pypdfium2 as pdfium
 
     t = pdfium.PdfDocument(str(p))
     try:
-        trang = [t[i].get_textpage().get_text_bounded().replace("\r\n", "\n") for i in range(len(t))]
+        return t[trang - 1].render(scale=dpi / 72).to_pil().convert("RGB")
     finally:
         t.close()
-    trong = [i + 1 for i, x in enumerate(trang) if len(x.strip()) < 20]
-    if len(trong) == len(trang):
-        raise LoiChe("PDF là bản scan, không có chữ để đọc. Công cụ không gửi ảnh cho Claude.")
-    luu_y = [f"Trang {', '.join(map(str, trong))} không có chữ (có thể là ảnh scan), không đọc."] if trong else []
-    return "\n".join(f"--- Trang {i + 1} ---\n{x}" for i, x in enumerate(trang)), luu_y
+
+
+def _scan(trang: list[tuple[int, str]], mo, tong: int | None = None) -> BanDoc:
+    """Trang nào không có chữ thì đọc từ ảnh. trang: (số trang, chữ có sẵn)."""
+    from .ocr import doc_anh
+
+    if tong:
+        trang = [(i + 1, "") for i in range(tong)]
+    can = [i for i, x in trang if len(x.strip()) < 20]
+    kq = dict(zip(can, doc_anh((mo(i) for i in can))))
+    luu_y = [f"Trang {', '.join(map(str, can))} đọc từ ảnh scan, chữ và số có thể sai. Cần đối chiếu với bản gốc."]
+    kem = [i for i in can if kq[i]["tin"] < 75 or len(kq[i]["chu"].strip()) < 20]
+    if kem:
+        luu_y.append(f"Trang {', '.join(map(str, kem))} quá mờ hoặc gần như không có chữ, kết quả không đáng tin.")
+    return BanDoc(
+        "\n".join(f"--- Trang {i} ---\n{kq[i]['chu'] if i in kq else x}" for i, x in trang),
+        luu_y, True, sorted({w for k in kq.values() for w in k["nghi_ngo"]}),
+    )
+
+
+def _pdf(p: Path) -> BanDoc:
+    import pypdfium2 as pdfium
+
+    t = pdfium.PdfDocument(str(p))
+    try:
+        trang = [(i + 1, t[i].get_textpage().get_text_bounded().replace("\r\n", "\n")) for i in range(len(t))]
+    finally:
+        t.close()
+    if any(len(x.strip()) < 20 for _, x in trang):
+        return _scan(trang, lambda i: (anh_trang(p, i), 300))
+    return BanDoc("\n".join(f"--- Trang {i} ---\n{x}" for i, x in trang))

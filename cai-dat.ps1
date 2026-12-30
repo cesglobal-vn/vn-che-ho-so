@@ -29,6 +29,8 @@ if (Test-Path $Nguon) { $Nguon = ([Uri](Resolve-Path $Nguon).Path).AbsoluteUri }
 & $uv pip install -q --python $py --reinstall-package che-ho-so "$goi @ $Nguon"
 if ($LASTEXITCODE) { Dung 'Không cài được công cụ. Kiểm tra mạng rồi chạy lại.' }
 
+& $py -m che_ho_so.lenh tai-ocr
+if ($LASTEXITCODE) { Write-Host 'Chưa tải được bộ đọc chữ. Chưa đọc được file scan, các loại khác vẫn dùng được.' -ForegroundColor Yellow }
 if ($KhongModel) { Write-Host '3/4. Bỏ qua model, chỉ dùng quy tắc.' }
 else {
   Write-Host '3/4. Tải model tìm tên riêng (khoảng 410 MB)...'

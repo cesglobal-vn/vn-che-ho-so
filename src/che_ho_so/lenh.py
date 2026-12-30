@@ -48,6 +48,10 @@ def main() -> None:
         from .kiem_tra import main as kiem
 
         kiem(sys.argv[2])
+    elif sys.argv[1:] == ["tai-ocr"]:
+        from .ocr import tai as tai_ocr
+
+        tai_ocr()
     elif sys.argv[1:] == ["tai-model"]:
         from .mo_hinh import tai
 
@@ -57,7 +61,7 @@ def main() -> None:
 
         chay()
     else:
-        sys.exit("Cách dùng: che-ho-so cai <thư mục dự án> | che-ho-so kiem-tra <thư mục dự án> | che-ho-so tai-model")
+        sys.exit("Cách dùng: che-ho-so cai <thư mục dự án> | che-ho-so kiem-tra <thư mục dự án> | che-ho-so tai-ocr | che-ho-so tai-model")
 
 
 if __name__ == "__main__":

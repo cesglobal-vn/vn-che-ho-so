@@ -18,7 +18,7 @@ Phần khóa (hook `PreToolUse`) chặn Claude mở thẳng hồ sơ gốc, ch�
 Mở Claude Code, dán câu sau:
 
 ```text
-Cài công cụ che hồ sơ cho tôi theo mục "Hướng dẫn cho Claude" trong README của https://github.com/andyluu98/vn-che-ho-so
+Cài công cụ che hồ sơ cho tôi theo mục "Hướng dẫn cho Claude" trong README của https://github.com/cesglobal-vn/vn-che-ho-so
 ```
 
 Claude tải bộ cài, chạy và báo kết quả kiểm tra. Cần mạng, khoảng 1 GB ổ đĩa trống, Claude Code từ 2.1.295. Không cần cài Python trước, không cần quyền quản trị, không cần card màn hình.
@@ -39,7 +39,7 @@ Người dùng nhờ cài thì làm đúng các bước sau, không tự viết 
 1. Windows, chạy bằng PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/andyluu98/vn-che-ho-so/main/cai-dat.ps1 -OutFile "$HOME\cai-dat-che-ho-so.ps1"
+irm https://raw.githubusercontent.com/cesglobal-vn/vn-che-ho-so/main/cai-dat.ps1 -OutFile "$HOME\cai-dat-che-ho-so.ps1"
 ```
 
 ```powershell
@@ -51,7 +51,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\cai-dat-che-ho-so.ps1
 2. macOS (chưa thử trên máy thật, báo trước cho người dùng):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/andyluu98/vn-che-ho-so/main/cai-dat.sh -o ~/cai-dat-che-ho-so.sh && sh ~/cai-dat-che-ho-so.sh
+curl -fsSL https://raw.githubusercontent.com/cesglobal-vn/vn-che-ho-so/main/cai-dat.sh -o ~/cai-dat-che-ho-so.sh && sh ~/cai-dat-che-ho-so.sh
 ```
 
 3. Đọc phần kiểm tra ở cuối. Có dòng `[LỖI]` hoặc `CHƯA DÙNG ĐƯỢC` thì nói rõ là chưa dùng được, không tự sửa cài đặt khóa. Chỉ có `[BỎ QUA] Model` thì vẫn dùng được, độ chính xác thấp hơn.
@@ -100,3 +100,7 @@ uv run pytest
 ```
 
 `tests/test_goi_gui_di.py` chạy Claude Code thật với một máy chủ giả trên máy và kiểm tra từng gói gửi đi.
+
+## Tác giả
+
+CES AI Security, CES Global. Giấy phép MIT. Model GLiNER PII do urchade và blinzl phát hành theo Apache-2.0, được tải riêng khi cài.

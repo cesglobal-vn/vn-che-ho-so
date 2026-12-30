@@ -2,7 +2,7 @@
 param(
   [string]$DuAn = (Join-Path $HOME 'ho-so-an-toan'),
   [string]$NoiCai = (Join-Path $HOME '.che-ho-so'),
-  [string]$Nguon = 'https://github.com/andyluu98/vn-che-ho-so/archive/refs/heads/main.zip',
+  [string]$Nguon = 'https://github.com/cesglobal-vn/vn-che-ho-so/archive/refs/heads/main.zip',
   [switch]$KhongModel
 )
 $ErrorActionPreference = 'Stop'

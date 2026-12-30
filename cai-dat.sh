@@ -3,7 +3,7 @@
 set -eu
 DU_AN="${1:-$HOME/ho-so-an-toan}"
 NOI="$HOME/.che-ho-so"
-NGUON="${NGUON:-https://github.com/andyluu98/vn-che-ho-so/archive/refs/heads/main.zip}"
+NGUON="${NGUON:-https://github.com/cesglobal-vn/vn-che-ho-so/archive/refs/heads/main.zip}"
 UV="$(command -v uv || true)"
 [ -n "$UV" ] || UV="$HOME/.local/bin/uv"
 [ -x "$UV" ] || curl -LsSf https://astral.sh/uv/install.sh | sh

@@ -74,7 +74,7 @@ def test_nguoi_dung_tu_choi_thi_khong_gui(du_an, monkeypatch):
 
 
 def test_them_va_bo_cho_che(du_an, monkeypatch):
-    def hoi(ten, chu, muc, luu_y):
+    def hoi(ten, chu, muc, luu_y, khong_che):
         return {"che": muc + [{"loai": "KHAC", "gia_tri": "Tạm ứng 20%"}], "khong_che": []}
     monkeypatch.setattr(duyet, "hoi", hoi)
     assert "20%" not in viec.doc_da_che(du_an, "trúc lâm")["noi_dung"]

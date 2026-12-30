@@ -74,7 +74,7 @@ def doc_da_che(du_an: Path, ho_so: str, phan: int = 1) -> dict:
             if v.casefold() not in thay:
                 thay.add(v.casefold())
                 muc.append({"loai": d.loai, "gia_tri": v})
-        kq = duyet.hoi(p.name, chu, muc, luu_y)
+        kq = duyet.hoi(p.name, chu, muc, luu_y, b["khong_che"])
         with kho.mo() as b:
             from .kho import _khoa_gia_tri, ma_cua
 

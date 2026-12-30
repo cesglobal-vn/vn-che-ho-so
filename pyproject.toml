@@ -6,6 +6,9 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["mcp>=2.3,<3", "openpyxl>=3.1,<4", "python-docx>=1.1", "pypdfium2>=4.30"]
 
+[project.optional-dependencies]
+model = ["onnxruntime>=1.20", "tokenizers>=0.20,<1", "numpy>=1.26"]
+
 [project.scripts]
 che-ho-so = "che_ho_so.lenh:main"
 

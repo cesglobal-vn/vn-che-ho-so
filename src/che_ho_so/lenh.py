@@ -44,12 +44,16 @@ def cai(thu_muc: str) -> None:
 def main() -> None:
     if len(sys.argv) == 3 and sys.argv[1] == "cai":
         cai(sys.argv[2])
+    elif sys.argv[1:] == ["tai-model"]:
+        from .mo_hinh import tai
+
+        tai()
     elif len(sys.argv) == 1:
         from .server import main as chay
 
         chay()
     else:
-        sys.exit("Cách dùng: che-ho-so cai <thư mục dự án>")
+        sys.exit("Cách dùng: che-ho-so cai <thư mục dự án> | che-ho-so tai-model")
 
 
 if __name__ == "__main__":

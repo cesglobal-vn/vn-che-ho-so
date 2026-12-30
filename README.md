@@ -25,7 +25,23 @@ uv sync
 uv run che-ho-so cai "D:\du-an-thu"
 ```
 
-Lệnh trên tạo `ho-so-goc`, `ket-qua`, `lam-viec` và các file cài đặt. Bỏ hồ sơ vào `ho-so-goc`, mở thư mục bằng Claude Code, chấp nhận tin cậy thư mục và MCP `che-ho-so`.
+Muốn thêm model tìm tên riêng (tải khoảng 410 MB, không cần card màn hình):
+
+```powershell
+uv sync --extra model
+```
+
+```powershell
+uv run che-ho-so tai-model
+```
+
+Lệnh `cai` tạo `ho-so-goc`, `ket-qua`, `lam-viec` và các file cài đặt. Bỏ hồ sơ vào `ho-so-goc`, mở thư mục bằng Claude Code, chấp nhận tin cậy thư mục và MCP `che-ho-so`.
+
+## Model tìm thêm
+
+Model [GLiNER PII bản nén](https://huggingface.co/blinzl/gliner_multi_pii-v1-q8w) (Apache-2.0) chạy trên CPU, chỉ khi gặp hồ sơ mới. Cửa sổ duyệt mở ngay với kết quả của quy tắc; gợi ý của model thêm vào sau, có chữ "(AI)". Model xong thì thoát và trả lại RAM.
+
+Đo trên máy phát triển ngày 30/12/2026, giới hạn 4 luồng CPU: khoảng 0,65 giây cho mỗi 110 từ, RAM đỉnh khoảng 560 MB. Chưa đo trên laptop cấu hình thấp. Thiếu model thì công cụ vẫn chạy bằng quy tắc.
 
 ## Đọc được gì
 

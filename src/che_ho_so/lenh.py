@@ -44,6 +44,10 @@ def cai(thu_muc: str) -> None:
 def main() -> None:
     if len(sys.argv) == 3 and sys.argv[1] == "cai":
         cai(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "kiem-tra":
+        from .kiem_tra import main as kiem
+
+        kiem(sys.argv[2])
     elif sys.argv[1:] == ["tai-model"]:
         from .mo_hinh import tai
 
@@ -53,7 +57,7 @@ def main() -> None:
 
         chay()
     else:
-        sys.exit("Cách dùng: che-ho-so cai <thư mục dự án> | che-ho-so tai-model")
+        sys.exit("Cách dùng: che-ho-so cai <thư mục dự án> | che-ho-so kiem-tra <thư mục dự án> | che-ho-so tai-model")
 
 
 if __name__ == "__main__":

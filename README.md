@@ -2,7 +2,7 @@
 
 Để Claude Code làm việc với hợp đồng, biên bản, dự toán mà không nhận được số thật. Mọi bước che chạy trên máy.
 
-> Bản thử nghiệm 0.1. Quy tắc vẫn có thể sót. Chưa dùng cho hồ sơ thật khi chưa tự kiểm tra; không dùng cho hồ sơ thuộc diện mật.
+> Bản thử nghiệm 0.2. Quy tắc vẫn có thể sót. Chưa dùng cho hồ sơ thật khi chưa tự kiểm tra; không dùng cho hồ sơ thuộc diện mật.
 
 ## Cách hoạt động
 
@@ -15,27 +15,55 @@ Phần khóa (hook `PreToolUse`) chặn Claude mở thẳng hồ sơ gốc, ch�
 
 ## Cài đặt
 
-Cần [uv](https://docs.astral.sh/uv/) và Claude Code từ 2.1.295.
+Mở Claude Code, dán câu sau:
+
+```text
+Cài công cụ che hồ sơ cho tôi theo mục "Hướng dẫn cho Claude" trong README của https://github.com/andyluu98/vn-che-ho-so
+```
+
+Claude tải bộ cài, chạy và báo kết quả kiểm tra. Cần mạng, khoảng 1 GB ổ đĩa trống, Claude Code từ 2.1.295. Không cần cài Python trước, không cần quyền quản trị, không cần card màn hình.
+
+### Bắt đầu dùng
+
+1. Bỏ hồ sơ vào `ho-so-an-toan\ho-so-goc` trong thư mục người dùng.
+2. Mở **phiên mới** trong Claude Code tại thư mục `ho-so-an-toan`. Đồng ý tin cậy thư mục và bật `che-ho-so`.
+3. Nhắn: "Đọc hợp đồng ..., tóm tắt, lưu Word". Kiểm tra cửa sổ duyệt rồi bấm Đồng ý.
+4. Mở kết quả trong thư mục `ket-qua`.
+
+Phiên đang mở ở thư mục khác **không** được bảo vệ.
+
+### Hướng dẫn cho Claude
+
+Người dùng nhờ cài thì làm đúng các bước sau, không tự viết cách cài khác.
+
+1. Windows, chạy bằng PowerShell:
 
 ```powershell
-uv sync
+irm https://raw.githubusercontent.com/andyluu98/vn-che-ho-so/main/cai-dat.ps1 -OutFile "$HOME\cai-dat-che-ho-so.ps1"
 ```
 
 ```powershell
-uv run che-ho-so cai "D:\du-an-thu"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\cai-dat-che-ho-so.ps1"
 ```
 
-Muốn thêm model tìm tên riêng (tải khoảng 410 MB, không cần card màn hình):
+   Lệnh thứ hai tải khoảng 500 MB: chạy nền hoặc đặt thời gian chờ 10 phút. Người dùng muốn thư mục khác thì thêm `-DuAn "đường dẫn"`; máy yếu hoặc mạng chậm thì thêm `-KhongModel`.
+
+2. macOS (chưa thử trên máy thật, báo trước cho người dùng):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/andyluu98/vn-che-ho-so/main/cai-dat.sh -o ~/cai-dat-che-ho-so.sh && sh ~/cai-dat-che-ho-so.sh
+```
+
+3. Đọc phần kiểm tra ở cuối. Có dòng `[LỖI]` hoặc `CHƯA DÙNG ĐƯỢC` thì nói rõ là chưa dùng được, không tự sửa cài đặt khóa. Chỉ có `[BỎ QUA] Model` thì vẫn dùng được, độ chính xác thấp hơn.
+4. Nhắc người dùng mở phiên mới tại thư mục vừa tạo. Không đọc hồ sơ của họ trong phiên đang cài, vì phiên này chưa có khóa.
+
+### Cập nhật, tạo thêm dự án
+
+Cập nhật: chạy lại bộ cài, hồ sơ và bảng mã giữ nguyên. Tạo thêm thư mục dự án:
 
 ```powershell
-uv sync --extra model
+& "$HOME\.che-ho-so\app\Scripts\che-ho-so.exe" cai "D:\du-an-khac"
 ```
-
-```powershell
-uv run che-ho-so tai-model
-```
-
-Lệnh `cai` tạo `ho-so-goc`, `ket-qua`, `lam-viec` và các file cài đặt. Bỏ hồ sơ vào `ho-so-goc`, mở thư mục bằng Claude Code, chấp nhận tin cậy thư mục và MCP `che-ho-so`.
 
 ## Model tìm thêm
 
@@ -62,6 +90,10 @@ Model [GLiNER PII bản nén](https://huggingface.co/blinzl/gliner_multi_pii-v1-
 - Phần khóa chỉ dành cho Claude Code. Chưa có cho Codex và Antigravity.
 
 ## Kiểm thử
+
+```powershell
+uv sync --extra model
+```
 
 ```powershell
 uv run pytest

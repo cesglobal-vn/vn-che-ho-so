@@ -53,3 +53,17 @@ def test_dau_ra_dung_dang(du_an):
     d = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {}, "cwd": str(du_an)}
     r = subprocess.run([sys.executable, "-m", "che_ho_so.khoa"], input=json.dumps(d).encode(), capture_output=True)
     assert json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def test_kiem_tra_bao_dat_va_bao_hong(tmp_path, monkeypatch, capsys):
+    from che_ho_so import kiem_tra
+    from che_ho_so.lenh import cai
+
+    monkeypatch.setenv("CHE_HO_SO_KHO", str(tmp_path / "kho"))
+    g = tmp_path / "dự án"
+    cai(str(g))
+    assert kiem_tra.chay(g) == 0
+    p = g / ".claude" / "settings.json"
+    p.write_text(p.read_text(encoding="utf-8").replace("che_ho_so.khoa", "che_ho_so.khong_co"), encoding="utf-8")
+    assert kiem_tra.chay(g) == 1
+    assert "CHƯA DÙNG ĐƯỢC" in capsys.readouterr().out

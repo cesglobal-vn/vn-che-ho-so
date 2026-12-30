@@ -1,0 +1,20 @@
+[project]
+name = "che-ho-so"
+version = "0.1.0"
+description = "Che thông tin nhạy cảm trong hợp đồng, biên bản, dự toán ngay trên máy trước khi Claude đọc, và trả lại số thật vào file kết quả"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["mcp>=2.3,<3", "openpyxl>=3.1,<4", "python-docx>=1.1", "pypdfium2>=4.30"]
+
+[project.scripts]
+che-ho-so = "che_ho_so.lenh:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "fpdf2>=2.8"]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/che_ho_so"]

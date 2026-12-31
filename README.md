@@ -120,6 +120,46 @@ Bộ cài tạo sẵn thư mục `ho-so-an-toan` trong thư mục người dùng
 
 Tạo thêm thư mục khóa chặt: `& "$HOME\.che-ho-so\app\Scripts\che-ho-so.exe" cai "D:\du-an-khac"`
 
+## Ghi nhớ lựa chọn của người dùng
+
+Mỗi lần bấm **Đồng ý**, công cụ lưu lại lựa chọn trên máy và áp dụng cho các hồ sơ sau trong cùng thư mục bảo vệ. Hồ sơ cùng khách hàng, cùng dự án vì vậy được che chính xác hơn và người duyệt thao tác ít hơn.
+
+| Người dùng đã làm | Ở hồ sơ sau |
+|---|---|
+| Đồng ý che "Công ty Sông Mây" | Tự đánh dấu che, dùng lại đúng mã cũ `[TEN_DON_VI_1]` |
+| Bôi đen "Dự án Hải Âu" và bấm "Che thêm phần bôi đen" | Tự nhận ra và đánh dấu che |
+| Bỏ chọn một mục không cần che | Không đánh dấu lại mục đó |
+| Đã duyệt hồ sơ, nội dung không thay đổi | Mở thẳng bản đã che, không hỏi lại |
+
+- Ghi nhớ theo **từng giá trị cụ thể**, không suy ra quy tắc mới. Tên khách hàng hoặc số tiền chưa từng gặp vẫn do quy tắc và mô hình tìm.
+- Mỗi thư mục bảo vệ có bộ nhớ riêng. Lựa chọn ở `D:\Hop-dong` không áp dụng cho `D:\Ke-toan`.
+- Hồ sơ mới vẫn hiện cửa sổ duyệt để người dùng kiểm tra.
+- Cần đổi lựa chọn cũ thì bật, tắt hoặc bôi đen lại trong cửa sổ duyệt của hồ sơ mới. Lựa chọn mới nhất được áp dụng.
+- Bộ nhớ nằm tại `~/.che-ho-so` trên máy, không gửi đi và không dùng để huấn luyện mô hình.
+
+## Mô hình AI chạy trên máy
+
+Việc nhận diện gồm ba lớp, đều chạy trên máy người dùng:
+
+| Lớp | Nhiệm vụ | Thời điểm chạy |
+|---|---|---|
+| 1. Quy tắc | Tìm số tiền, tài khoản, mã số thuế, CCCD, điện thoại, email, số hợp đồng, tên đơn vị, địa chỉ theo mẫu | Mọi hồ sơ |
+| 2. Bộ nhớ | Tìm lại các giá trị người dùng đã duyệt | Mọi hồ sơ |
+| 3. Mô hình GLiNER PII | Gợi ý thêm tên người, đơn vị, dự án, địa chỉ mà quy tắc chưa thấy | Chỉ khi có hồ sơ mới |
+
+Mô hình chỉ gợi ý, người dùng là người quyết định. Cửa sổ duyệt mở ngay với kết quả của lớp 1 và 2; gợi ý của mô hình được thêm sau, có chữ "(AI)". Chạy xong, mô hình tự thoát và trả lại RAM.
+
+| Thông số | Giá trị |
+|---|---|
+| Mô hình | [blinzl/gliner_multi_pii-v1-q8w](https://huggingface.co/blinzl/gliner_multi_pii-v1-q8w), bản nén, giấy phép Apache-2.0 |
+| Dung lượng tải | Khoảng 410 MB, tải một lần khi cài, có kiểm tra mã SHA-256 |
+| Phần cứng | CPU, tối đa 4 luồng, không cần card màn hình |
+| Tốc độ | Khoảng 0,65 giây cho mỗi 110 từ |
+| RAM đỉnh | Khoảng 560 MB |
+| Đọc file scan | Tesseract tiếng Việt, khoảng 12 MB |
+
+Tốc độ và RAM đo trên máy phát triển ngày 30/12/2026, giới hạn 4 luồng CPU; chưa đo trên laptop cấu hình thấp. Không cài mô hình (`-KhongModel`) thì công cụ vẫn hoạt động bằng quy tắc và bộ nhớ, độ chính xác thấp hơn.
+
 ## Đọc được gì
 
 | Loại | Ghi chú |
@@ -171,12 +211,6 @@ Tạo thêm thư mục khóa chặt: `& "$HOME\.che-ho-so\app\Scripts\che-ho-so.
 
 - Tin nhắn có số tài khoản, số tiền, email, số hợp đồng hoặc `@file` bị chặn. Tên riêng chưa có trong bảng mã thì không bị chặn.
 - File đính kèm bị chặn từ Claude Code 2.1.348. Bản cũ hơn không báo cho hook biết có đính kèm.
-
-## Model tìm thêm
-
-Model [GLiNER PII bản nén](https://huggingface.co/blinzl/gliner_multi_pii-v1-q8w) (Apache-2.0) chạy trên CPU, chỉ khi gặp hồ sơ mới. Cửa sổ duyệt mở ngay với kết quả của quy tắc; gợi ý của model thêm vào sau, có chữ "(AI)". Model xong thì thoát và trả lại RAM.
-
-Đo trên máy phát triển ngày 30/12/2026, giới hạn 4 luồng CPU: khoảng 0,65 giây cho mỗi 110 từ, RAM đỉnh khoảng 560 MB. Chưa đo trên laptop cấu hình thấp. Thiếu model thì công cụ vẫn chạy bằng quy tắc.
 
 ## Dành cho người phát triển
 

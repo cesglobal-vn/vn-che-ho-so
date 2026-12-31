@@ -160,3 +160,26 @@ def test_scan_chua_co_bo_doc_thi_bao_ro(du_an, monkeypatch):
 def test_ten_rieng_khac(v):
     b = {"ma": {}, "khong_che": []}
     assert v.split()[-1] not in che(f"Tại {v}, hai bên", tim_het(f"Tại {v}, hai bên", b), b)
+
+
+def test_nho_lua_chon_cho_ho_so_sau(du_an, monkeypatch):
+    """Phần Ghi nhớ trong README: chỗ thêm tay và chỗ bỏ chọn được áp dụng cho hồ sơ kế tiếp."""
+    from che_ho_so import duyet, viec
+
+    hoi = []
+
+    def gia(ten, chu, muc, luu_y, khong_che, *a):
+        hoi.append([m["gia_tri"] for m in muc])
+        if len(hoi) > 1:
+            return {"che": muc, "khong_che": []}
+        return {"che": [m for m in muc if "0901" not in m["gia_tri"]] + [{"loai": "KHAC", "gia_tri": "Kế hoạch Hướng Dương"}], "khong_che": ["0901 234 567"]}
+
+    monkeypatch.setattr(duyet, "hoi", gia)
+    g = du_an / "ho-so-goc"
+    (g / "mot.txt").write_text("Kế hoạch Hướng Dương, điện thoại 0901 234 567", encoding="utf-8")
+    (g / "hai.txt").write_text("Biên bản Kế hoạch Hướng Dương, điện thoại 0901 234 567", encoding="utf-8")
+    dau = viec.doc_da_che(du_an, str(g / "mot.txt"))["noi_dung"]
+    sau = viec.doc_da_che(du_an, str(g / "hai.txt"))["noi_dung"]
+    viec.doc_da_che(du_an, str(g / "hai.txt"))
+    assert dau.startswith("[KHAC_1]") and "[KHAC_1]" in sau and "0901 234 567" in sau
+    assert len(hoi) == 2 and "Kế hoạch Hướng Dương" in hoi[1] and "0901 234 567" not in hoi[1]

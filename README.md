@@ -1,74 +1,124 @@
-# CES DocShield: che thông tin hồ sơ trước khi Claude đọc
+# CES DocShield
 
-> **Bản thử nghiệm 0.4. Chưa dùng cho hồ sơ thật khi chưa tự kiểm tra**, không dùng cho hồ sơ thuộc diện mật. Công cụ mới được thử bằng hồ sơ giả lập. Tên riêng vẫn có thể sót, người duyệt cần đọc cả văn bản trước khi bấm Đồng ý.
+**Che thông tin nhạy cảm trong hợp đồng, báo giá, dự toán ngay trên máy, trước khi AI đọc.** Dùng được với Claude Code, Codex và Antigravity.
 
-## Cách hoạt động
+AI nhận nội dung có mã như `[SO_TIEN_1]`, `[TEN_DON_VI_2]` và làm việc trên mã. File kết quả trên máy có đầy đủ số liệu thật.
 
-1. Người dùng nhắn: "Đọc hợp đồng Minh Họa, soạn thư nhắc thanh toán".
-2. Claude gọi công cụ `doc_ho_so`. Công cụ đọc file trên máy và thay thông tin nhạy cảm bằng mã như `[SO_TIEN_1]`.
-3. Hồ sơ mới sẽ hiện một cửa sổ để người dùng thêm, bớt chỗ che và bấm đồng ý. Hồ sơ đã duyệt thì không hỏi lại.
-4. Claude làm việc trên mã, rồi gọi `luu_word` hoặc `luu_excel`. File trong `ket-qua` có số thật.
-5. Với Excel, số chỉ hiện là `#`. Claude viết công thức theo địa chỉ ô, công cụ ghi vào **bản sao của file gốc**, định dạng giữ nguyên, số thật không rời khỏi file.
+> **Bản thử nghiệm 0.5.** Cần tự kiểm tra bằng hồ sơ giả lập trước khi dùng với hồ sơ thật. Không dùng cho hồ sơ thuộc diện mật. Tên riêng vẫn có thể sót, người duyệt cần đọc toàn bộ văn bản trước khi bấm Đồng ý.
 
-Phần khóa (hook `PreToolUse`) chặn Claude mở thẳng hồ sơ gốc, chạy Bash, PowerShell và dùng công cụ khác. Phần khóa bị hỏng thì Claude cũng bị chặn.
+## Cơ chế hoạt động
+
+![Sơ đồ cơ chế hoạt động của CES DocShield](hinh/01_co-che.svg)
+
+1. Người dùng khai báo một lần các thư mục chứa hồ sơ quan trọng. File giữ nguyên vị trí.
+2. Hook tự chạy mỗi khi AI định mở file hoặc chạy lệnh, dù phiên làm việc được mở ở thư mục nào.
+3. File thuộc thư mục được bảo vệ thì hook tạo bản đã che. Hồ sơ mới sẽ hiện cửa sổ duyệt; hồ sơ đã duyệt và không thay đổi nội dung thì không hỏi lại.
+4. AI đọc bản đã che thay cho bản gốc.
+5. AI soạn nội dung với mã, gọi công cụ lưu file. Công cụ ghép số thật và ghi vào thư mục `ket-qua`.
+
+![Cửa sổ duyệt, chỗ tô vàng sẽ được thay bằng mã](hinh/02_cua-so-duyet.png)
+
+*Cửa sổ duyệt với dữ liệu giả lập. Bấm một dòng bên phải để bật hoặc tắt; bôi đen phần còn sót rồi bấm "Che thêm phần bôi đen".*
+
+### Hook và MCP
+
+| Thành phần | Vai trò |
+|---|---|
+| Hook | Tự kiểm tra từng lần AI mở file, tìm kiếm, chạy lệnh. AI không cần nhớ và không tự tắt được trong lúc làm việc |
+| MCP `che-ho-so` | Cung cấp công cụ đọc bản đã che, sửa Excel, lưu Word và Excel có số thật |
+
+### Cách xử lý trên từng công cụ AI
+
+| | Claude Code | Codex | Antigravity |
+|---|---|---|---|
+| Đọc file | Đổi sang bản đã che (PDF, ảnh, văn bản); Word, Excel đọc qua MCP | Chặn lệnh đọc, chỉ tới bản đã che | Đổi sang bản đã che |
+| Lệnh, tìm kiếm, ghi vào thư mục bảo vệ | Chặn | Chặn | Chặn |
+| Gọi file bằng `@` | Chặn từ câu lệnh | Chặn từ câu lệnh | Không dùng, xem mục Giới hạn |
+| Việc cần làm sau khi cài | Mở phiên mới | Mở phiên mới, gõ `/hooks`, đồng ý tin cậy hook `che-ho-so` | Mở phiên mới |
+
+Hook của Codex **không chạy** cho tới khi được tin cậy bằng `/hooks`. Sau mỗi lần hook thay đổi, Codex yêu cầu xác nhận lại.
 
 ## Cài đặt
 
-Mở Claude Code, dán câu sau:
+Mở Claude Code, Codex hoặc Antigravity, dán câu sau và thay đường dẫn bằng thư mục hồ sơ của mình:
 
 ```text
-Cài CES DocShield cho tôi theo mục "Hướng dẫn cho Claude" trong README của https://github.com/cesglobal-vn/ces-docshield
+Cài CES DocShield cho tôi theo mục "Hướng dẫn cho AI" trong README của https://github.com/cesglobal-vn/ces-docshield. Thư mục cần bảo vệ: D:\Hop-dong
 ```
 
-Claude tải bộ cài, chạy và báo kết quả kiểm tra. Cần mạng, khoảng 1 GB ổ đĩa trống, Claude Code từ 2.1.295. Không cần cài Python trước, không cần quyền quản trị, không cần card màn hình.
+Yêu cầu: mạng Internet, khoảng 1 GB ổ đĩa trống, Claude Code từ 2.1.295 nếu dùng Claude Code. Không cần cài Python trước, không cần quyền quản trị, không cần card màn hình.
 
-### Bắt đầu dùng
-
-1. Bỏ hồ sơ vào `ho-so-an-toan\ho-so-goc` trong thư mục người dùng.
-2. Mở **phiên mới** trong Claude Code tại thư mục `ho-so-an-toan`. Đồng ý tin cậy thư mục và bật `che-ho-so`.
-3. Nhắn: "Đọc hợp đồng ..., tóm tắt, lưu Word". Kiểm tra cửa sổ duyệt rồi bấm Đồng ý.
-4. Mở kết quả trong thư mục `ket-qua`.
-
-Phiên đang mở ở thư mục khác **không** được bảo vệ.
-
-### Hướng dẫn cho Claude
+### Hướng dẫn cho AI
 
 Người dùng nhờ cài thì làm đúng các bước sau, không tự viết cách cài khác.
 
-1. Windows, chạy bằng PowerShell:
+1. Hỏi thư mục cần bảo vệ nếu người dùng chưa nêu. Không chọn cả ổ đĩa hoặc thư mục người dùng.
+2. Bước cài sẽ thêm hook và MCP vào cài đặt chung của các công cụ AI có trên máy (`~/.claude`, `~/.codex`, `~/.gemini/config`). Báo cho người dùng và chờ đồng ý. File cũ được sao lưu vào `_backup` cạnh từng file.
+3. Windows, chạy bằng PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/cesglobal-vn/ces-docshield/main/cai-dat.ps1 -OutFile "$HOME\cai-dat-che-ho-so.ps1"
+irm https://raw.githubusercontent.com/cesglobal-vn/ces-docshield/main/cai-dat.ps1 -OutFile "$HOME\cai-dat-ces-docshield.ps1"
 ```
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\cai-dat-che-ho-so.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\cai-dat-ces-docshield.ps1" -BaoVe "D:\Hop-dong"
 ```
 
-   Lệnh thứ hai tải khoảng 550 MB: chạy nền hoặc đặt thời gian chờ 10 phút. Người dùng muốn thư mục khác thì thêm `-DuAn "đường dẫn"`; máy yếu hoặc mạng chậm thì thêm `-KhongModel`.
+   Lệnh thứ hai tải khoảng 550 MB: chạy nền hoặc đặt thời gian chờ 10 phút. Máy yếu hoặc mạng chậm thì thêm `-KhongModel`.
 
-2. macOS (chưa thử trên máy thật, báo trước cho người dùng):
+4. macOS (chưa thử trên máy thật, báo trước cho người dùng):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/cesglobal-vn/ces-docshield/main/cai-dat.sh -o ~/cai-dat-che-ho-so.sh && sh ~/cai-dat-che-ho-so.sh
+curl -fsSL https://raw.githubusercontent.com/cesglobal-vn/ces-docshield/main/cai-dat.sh -o ~/cai-dat-ces-docshield.sh && BAO_VE="$HOME/Documents/Hop-dong" sh ~/cai-dat-ces-docshield.sh
 ```
 
-3. Đọc phần kiểm tra ở cuối. Có dòng `[LỖI]` hoặc `CHƯA DÙNG ĐƯỢC` thì nói rõ là chưa dùng được, không tự sửa cài đặt khóa. Chỉ có dòng `[BỎ QUA]` thì vẫn dùng được, độ chính xác thấp hơn.
-4. Nhắc người dùng mở phiên mới tại thư mục vừa tạo. Không đọc hồ sơ của họ trong phiên đang cài, vì phiên này chưa có khóa.
+5. Đọc kết quả. Có dòng `[LỖI]`, `LỖI:` hoặc `CHƯA DÙNG ĐƯỢC` thì nói rõ là chưa dùng được, không tự sửa cài đặt khóa. Chỉ có dòng `[BỎ QUA]` thì vẫn dùng được, độ chính xác thấp hơn.
+6. Nhắc người dùng mở **phiên mới**; dùng Codex thì gõ `/hooks` và đồng ý tin cậy. Không đọc hồ sơ trong phiên đang cài, vì phiên này chưa có khóa.
 
-### Cập nhật, tạo thêm dự án
+## Cách sử dụng
 
-Cập nhật: chạy lại bộ cài, hồ sơ và bảng mã giữ nguyên. Tạo thêm thư mục dự án:
+Mở phiên AI ở bất kỳ thư mục nào và nhắn như bình thường, không cần dấu `@`:
 
-```powershell
-& "$HOME\.che-ho-so\app\Scripts\che-ho-so.exe" cai "D:\du-an-khac"
+```text
+Đọc hợp đồng Trúc Lâm trong D:\Hop-dong, soạn thư nhắc thanh toán, lưu Word
 ```
 
-## Model tìm thêm
+```text
+Đọc dự toán tầng 3 trong D:\Hop-dong, thêm cột thành tiền bằng công thức, lưu Excel
+```
 
-Model [GLiNER PII bản nén](https://huggingface.co/blinzl/gliner_multi_pii-v1-q8w) (Apache-2.0) chạy trên CPU, chỉ khi gặp hồ sơ mới. Cửa sổ duyệt mở ngay với kết quả của quy tắc; gợi ý của model thêm vào sau, có chữ "(AI)". Model xong thì thoát và trả lại RAM.
+Kiểm tra cửa sổ duyệt, bấm **Đồng ý**, rồi mở kết quả tại `D:\Hop-dong\ket-qua`. Nên thử lần đầu bằng một file giả lập và xác nhận AI chỉ thấy mã.
 
-Đo trên máy phát triển ngày 30/12/2026, giới hạn 4 luồng CPU: khoảng 0,65 giây cho mỗi 110 từ, RAM đỉnh khoảng 560 MB. Chưa đo trên laptop cấu hình thấp. Thiếu model thì công cụ vẫn chạy bằng quy tắc.
+### Quản lý thư mục bảo vệ
+
+Người dùng tự chạy các lệnh này trong PowerShell. Khi hook đã bật, AI không được phép chạy.
+
+| Việc | Lệnh |
+|---|---|
+| Thêm thư mục | `& "$HOME\.che-ho-so\app\Scripts\che-ho-so.exe" them "D:\Ke-toan"` |
+| Xem danh sách | `& "$HOME\.che-ho-so\app\Scripts\che-ho-so.exe" ds` |
+| Thôi bảo vệ | `& "$HOME\.che-ho-so\app\Scripts\che-ho-so.exe" bo TM1` |
+| Gắn hook | `& "$HOME\.che-ho-so\app\Scripts\che-ho-so.exe" gan-hook` |
+| Gỡ hook | `& "$HOME\.che-ho-so\app\Scripts\che-ho-so.exe" go-hook` |
+
+- Thêm `claude`, `codex` hoặc `antigravity` sau `gan-hook`, `go-hook` để chọn từng công cụ; thêm `--du-an "D:\du-an"` để chỉ gắn cho một dự án.
+- Trên macOS, thay phần đầu bằng `~/.che-ho-so/app/bin/che-ho-so`.
+- Cập nhật: chạy lại bộ cài. Hồ sơ, bảng mã và danh sách thư mục giữ nguyên.
+- **Chạy `go-hook` trước khi xóa thư mục `.che-ho-so`.** Hook bị mất chương trình thì Claude Code sẽ chặn mọi thao tác.
+
+### Chế độ khóa chặt cho hồ sơ nhạy cảm nhất
+
+Bộ cài tạo sẵn thư mục `ho-so-an-toan` trong thư mục người dùng, dành cho Claude Code. Đặt hồ sơ vào `ho-so-goc`, mở phiên tại `ho-so-an-toan`. Trong thư mục này, AI không chạy được lệnh, không dùng được công cụ khác và không nhận file đính kèm.
+
+| | Bảo vệ tự động | Khóa chặt |
+|---|---|---|
+| Vị trí hồ sơ | Giữ nguyên | Đặt vào `ho-so-an-toan\ho-so-goc` |
+| Nơi mở phiên | Bất kỳ | Trong `ho-so-an-toan` |
+| AI chạy lệnh | Được, trừ lệnh đụng tới thư mục bảo vệ | Không |
+| Công cụ AI | Claude Code, Codex, Antigravity | Claude Code |
+| Phù hợp | Công việc hằng ngày | Hồ sơ nhạy cảm nhất |
+
+Tạo thêm thư mục khóa chặt: `& "$HOME\.che-ho-so\app\Scripts\che-ho-so.exe" cai "D:\du-an-khac"`
 
 ## Đọc được gì
 
@@ -85,7 +135,7 @@ Model [GLiNER PII bản nén](https://huggingface.co/blinzl/gliner_multi_pii-v1-
 
 `sua_excel` chỉ thay đúng những ô được yêu cầu trong bản sao; ảnh, biểu đồ, macro, ô gộp và các ô khác giữ nguyên. Có thể thêm sheet tổng hợp mới.
 
-- Công thức được tính khi mở bằng Excel. Claude không thấy kết quả, nên người dùng cần mở file kiểm tra.
+- Công thức được tính khi mở bằng Excel. AI không thấy kết quả, nên người dùng cần mở file kiểm tra.
 - Từ chối: hàm gửi dữ liệu ra ngoài (`WEBSERVICE`, `HYPERLINK`...), liên kết file khác, công thức mảng, tiêu đề của bảng dạng Table, ô giữa vùng gộp.
 - Chưa sửa được trên file Word gốc: `luu_word` tạo file mới.
 
@@ -100,17 +150,35 @@ Model [GLiNER PII bản nén](https://huggingface.co/blinzl/gliner_multi_pii-v1-
 
 ## Giới hạn
 
+**Phần chặn tự động**
+
+- Hook nhận diện lệnh theo đường dẫn và tên thư mục. Đoạn mã hoặc chương trình tự ghép đường dẫn khi chạy có thể vượt qua. Hồ sơ nhạy cảm nhất cần dùng chế độ khóa chặt.
+- File đính kèm, ảnh dán vào khung chat đi thẳng tới AI, không qua hook. Antigravity không có bước kiểm tra câu lệnh, nên không gọi hồ sơ bằng `@`.
+- Số liệu do người dùng tự gõ vào câu lệnh không được che ở chế độ tự động.
+- Codex và Antigravity có thể bỏ qua hook nếu chương trình của hook không khởi động được. Sau khi cập nhật hoặc di chuyển bộ cài, cần thử lại bằng một file giả lập.
+- Bản sao hồ sơ nằm ngoài thư mục bảo vệ không được che.
+
+**Phần nhận diện**
+
 - Quy tắc nhận diện không bắt được hết, nhất là tên riêng đứng một mình. Người duyệt cần đọc cả văn bản.
-- Tin nhắn có số tài khoản, số tiền, email, số hợp đồng hoặc `@file` bị chặn. Tên riêng chưa có trong bảng mã thì không bị chặn.
-- File đính kèm bị chặn từ Claude Code 2.1.348. Bản cũ hơn không báo cho hook biết có đính kèm.
 - Khối lượng, tỷ lệ trong văn bản và ngày tháng không được che.
 - Thử ngày 31/12/2026 trên 6 hồ sơ giả lập, có model, không có người duyệt: sót 1 trên 112 số tiền, 8 trên 67 tên riêng, 1 trên 22 mã số. Một phần quy tắc đã được chỉnh sau khi xem lỗi trên chính bộ này, nên hồ sơ thật có thể sót nhiều hơn.
 - Tên gọi trống như "gửi Nam", "Kiệt làm" hay bị sót nhất. Biên bản họp cần đọc kỹ nhất.
 - Số kiểu "85,125" không rõ là hàng nghìn hay số lẻ thì công cụ báo lỗi, không tự đoán.
-- Bảng đối chiếu mã nằm ở `~/.che-ho-so`, lưu dạng chữ thường, chưa mã hóa.
-- Phần khóa chỉ dành cho Claude Code. Chưa có cho Codex và Antigravity.
+- Bảng đối chiếu mã và bản đã che nằm ở `~/.che-ho-so`. Bảng đối chiếu lưu dạng chữ thường, chưa mã hóa.
 
-## Kiểm thử
+**Riêng chế độ khóa chặt**
+
+- Tin nhắn có số tài khoản, số tiền, email, số hợp đồng hoặc `@file` bị chặn. Tên riêng chưa có trong bảng mã thì không bị chặn.
+- File đính kèm bị chặn từ Claude Code 2.1.348. Bản cũ hơn không báo cho hook biết có đính kèm.
+
+## Model tìm thêm
+
+Model [GLiNER PII bản nén](https://huggingface.co/blinzl/gliner_multi_pii-v1-q8w) (Apache-2.0) chạy trên CPU, chỉ khi gặp hồ sơ mới. Cửa sổ duyệt mở ngay với kết quả của quy tắc; gợi ý của model thêm vào sau, có chữ "(AI)". Model xong thì thoát và trả lại RAM.
+
+Đo trên máy phát triển ngày 30/12/2026, giới hạn 4 luồng CPU: khoảng 0,65 giây cho mỗi 110 từ, RAM đỉnh khoảng 560 MB. Chưa đo trên laptop cấu hình thấp. Thiếu model thì công cụ vẫn chạy bằng quy tắc.
+
+## Dành cho người phát triển
 
 ```powershell
 uv sync --extra model
@@ -120,7 +188,12 @@ uv sync --extra model
 uv run pytest
 ```
 
-`tests/test_goi_gui_di.py` chạy Claude Code thật với một máy chủ giả trên máy và kiểm tra từng gói gửi đi.
+| File | Nội dung |
+|---|---|
+| `src/che_ho_so/tu_dong.py` | Hook tự động cho ba công cụ AI |
+| `src/che_ho_so/gan.py` | Gắn, gỡ hook và MCP |
+| `src/che_ho_so/khoa.py` | Hook của chế độ khóa chặt |
+| `src/che_ho_so/nhan_dien.py` | Quy tắc nhận diện thông tin nhạy cảm |
 
 ## Tác giả
 

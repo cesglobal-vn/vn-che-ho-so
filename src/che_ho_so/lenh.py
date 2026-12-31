@@ -42,7 +42,40 @@ def cai(thu_muc: str) -> None:
     print(f"Xong. Bỏ hồ sơ vào {g / GOC}, rồi mở thư mục {g} bằng Claude Code.")
 
 
+def _tu_dong(lenh: str, doi: list[str]) -> None:
+    from . import gan, thu_muc
+
+    try:
+        if lenh == "them":
+            print(f"Đã bảo vệ {thu_muc.them(doi[0])}. Hãy chắc rằng đã gắn hook: che-ho-so gan-hook")
+        elif lenh == "bo":
+            print(f"Đã thôi bảo vệ {thu_muc.bo(doi[0])}. Hồ sơ và bảng mã giữ nguyên.")
+        elif lenh == "ds":
+            print("\n".join(f"{k}  {v}" for k, v in thu_muc.xem().items()) or "Chưa có thư mục nào được bảo vệ.")
+        else:
+            du_an = None
+            if "--du-an" in doi:
+                i = doi.index("--du-an")
+                du_an = Path(doi[i + 1]).resolve()
+                doi = doi[:i] + doi[i + 2 :]
+            chon = doi or [c for c in gan.CONG_CU if gan._noi(c, None)[0].parent.is_dir()]
+            if la := [c for c in chon if c not in gan.CONG_CU]:
+                raise ValueError(f"Không biết {la[0]}. Chọn trong: {', '.join(gan.CONG_CU)}")
+            if not chon:
+                raise ValueError("Không thấy công cụ AI nào trên máy. Ghi rõ tên: " + ", ".join(gan.CONG_CU))
+            for c in chon:
+                for f in (gan.gan if lenh == "gan-hook" else gan.go)(c, du_an):
+                    print(f"[{'ĐÃ GẮN' if lenh == 'gan-hook' else 'ĐÃ GỠ'}] {c}: {f}")
+            print("Bản cài đặt cũ nằm trong _backup cạnh từng file. Hãy mở phiên mới.")
+            if lenh == "gan-hook" and "codex" in chon:
+                print("Codex: gõ /hooks trong phiên mới và đồng ý tin cậy hook che-ho-so, nếu không hook sẽ không chạy.")
+    except (ValueError, IndexError) as e:
+        sys.exit(f"Lỗi: {e}" if str(e) and not isinstance(e, IndexError) else "Thiếu thư mục.")
+
+
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] in ("them", "bo", "ds", "gan-hook", "go-hook"):
+        return _tu_dong(sys.argv[1], sys.argv[2:])
     if len(sys.argv) == 3 and sys.argv[1] == "cai":
         cai(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "kiem-tra":
@@ -62,7 +95,7 @@ def main() -> None:
 
         chay()
     else:
-        sys.exit("Cách dùng: che-ho-so cai <thư mục dự án> | che-ho-so kiem-tra <thư mục dự án> | che-ho-so tai-ocr | che-ho-so tai-model")
+        sys.exit("Cách dùng: che-ho-so them|bo <thư mục> | che-ho-so ds | che-ho-so gan-hook|go-hook [claude codex antigravity] [--du-an <thư mục>] | che-ho-so cai <thư mục dự án> | che-ho-so kiem-tra <thư mục dự án> | che-ho-so tai-ocr | che-ho-so tai-model")
 
 
 if __name__ == "__main__":

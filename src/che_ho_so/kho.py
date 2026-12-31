@@ -10,16 +10,13 @@ import time
 from pathlib import Path
 
 from .nhan_dien import Doan, gop, mau_gia_tri, tim
+from .thu_muc import goc_kho
 
 MA = re.compile(r"\[([A-Z][A-Z_]*_\d+)\]")
 
 
 class LoiChe(Exception):
     """Lỗi có nội dung an toàn: không bao giờ chứa dữ liệu gốc."""
-
-
-def goc_kho() -> Path:
-    return Path(os.environ.get("CHE_HO_SO_KHO") or Path.home() / ".che-ho-so")
 
 
 NHOM = re.compile(r"\d{1,3}(?:([., ])\d{3})(?:\1\d{3})*(?:(?!\1)[.,](\d+))?")

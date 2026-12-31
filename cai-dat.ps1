@@ -1,8 +1,9 @@
-﻿# Cài CES DocShield cho Claude Code trên Windows. Không cần quyền quản trị, không đụng Python có sẵn.
+﻿# Cài CES DocShield trên Windows cho Claude Code, Codex, Antigravity. Không cần quyền quản trị, không đụng Python có sẵn.
 param(
   [string]$DuAn = (Join-Path $HOME 'ho-so-an-toan'),
   [string]$NoiCai = (Join-Path $HOME '.che-ho-so'),
   [string]$Nguon = 'https://github.com/cesglobal-vn/ces-docshield/archive/refs/heads/main.zip',
+  [string]$BaoVe,
   [switch]$KhongModel
 )
 $ErrorActionPreference = 'Stop'
@@ -43,3 +44,11 @@ if (Test-Path (Join-Path $DuAn '.mcp.json')) { Write-Host "Giữ nguyên thư m�
 else { & $py -m che_ho_so.lenh cai $DuAn; if ($LASTEXITCODE) { Dung 'Không tạo được thư mục làm việc.' } }
 & $py -m che_ho_so.lenh kiem-tra $DuAn
 if ($LASTEXITCODE) { Dung 'Kiểm tra chưa đạt, chưa nên dùng.' }
+
+if ($BaoVe) {
+  Write-Host 'Bật bảo vệ tự động...'
+  & $py -m che_ho_so.lenh them $BaoVe
+  if ($LASTEXITCODE) { Dung 'Chưa bảo vệ được thư mục.' }
+  & $py -m che_ho_so.lenh gan-hook
+  if ($LASTEXITCODE) { Dung 'Chưa gắn được hook.' }
+}

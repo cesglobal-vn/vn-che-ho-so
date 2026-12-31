@@ -1,5 +1,5 @@
 #!/bin/sh
-# Cài CES DocShield cho Claude Code trên macOS. Chưa thử trên máy Mac thật.
+# Cài CES DocShield trên macOS cho Claude Code, Codex, Antigravity. Chưa thử trên máy Mac thật.
 set -eu
 DU_AN="${1:-$HOME/ho-so-an-toan}"
 NOI="$HOME/.che-ho-so"
@@ -15,3 +15,7 @@ PY="$NOI/app/bin/python"
 "$PY" -m che_ho_so.lenh tai-model || echo "Chưa tải được model, công cụ vẫn dùng được bằng quy tắc."
 [ -f "$DU_AN/.mcp.json" ] || "$PY" -m che_ho_so.lenh cai "$DU_AN"
 "$PY" -m che_ho_so.lenh kiem-tra "$DU_AN"
+if [ -n "${BAO_VE:-}" ]; then
+  "$PY" -m che_ho_so.lenh them "$BAO_VE"
+  "$PY" -m che_ho_so.lenh gan-hook
+fi

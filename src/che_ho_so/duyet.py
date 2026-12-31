@@ -28,12 +28,17 @@ def hoi(ten_file: str, chu: str, muc: list[dict], luu_y: list[str], khong_che: l
             ra, _ = mo_hinh.mo().communicate((chu_ai or chu).encode())
             muc = muc + mo_hinh.loc(chu, muc, json.loads(ra), khong_che)
         return {"che": muc, "khong_che": []}
-    r = subprocess.run(
-        [sys.executable, "-m", "che_ho_so.duyet"],
-        input=json.dumps({"ten": ten_file, "chu": chu, "muc": muc, "luu_y": luu_y, "khong_che": khong_che, "anh": anh, "nghi_ngo": nghi_ngo or [], "chu_ai": chu_ai or chu}).encode(),
-        capture_output=True,
-        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
-    )
+    cho = int(os.environ.get("CHE_HO_SO_CHO") or 0) or None  # hook có hạn giờ, MCP thì chờ tới khi người dùng bấm
+    try:
+        r = subprocess.run(
+            [sys.executable, "-m", "che_ho_so.duyet"],
+            input=json.dumps({"ten": ten_file, "chu": chu, "muc": muc, "luu_y": luu_y, "khong_che": khong_che, "anh": anh, "nghi_ngo": nghi_ngo or [], "chu_ai": chu_ai or chu}).encode(),
+            capture_output=True,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+            timeout=cho,
+        )
+    except subprocess.TimeoutExpired:
+        raise LoiChe("Chờ duyệt quá lâu nên hồ sơ chưa được đọc. Hãy thử lại khi người dùng ở trước máy.") from None
     if r.returncode == 3:
         raise LoiChe("Người dùng chưa đồng ý cho đọc hồ sơ này.")
     if r.returncode != 0:
@@ -47,7 +52,7 @@ def _cua_so(dl: dict) -> dict | None:
 
     kq: dict = {}
     g = tk.Tk()
-    g.title("CES DocShield: kiểm tra trước khi Claude đọc")
+    g.title("CES DocShield: kiểm tra trước khi AI đọc")
     k = g.winfo_fpixels("1i") / 96  # màn hình phóng to 125%, 150%, 200%
     rong, cao = min(int(1120 * k), g.winfo_screenwidth() - 80), min(int(700 * k), g.winfo_screenheight() - 140)
     g.geometry(f"{rong}x{cao}+{(g.winfo_screenwidth() - rong) // 2}+30")

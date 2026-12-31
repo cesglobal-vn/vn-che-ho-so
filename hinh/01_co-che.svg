@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Cơ chế hoạt động của CES DocShield">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475467"/></marker></defs>
+<rect width="1200" height="560" fill="#fff"/>
+<rect x="20" y="20" width="800" height="520" rx="16" fill="#F2F8F9" stroke="#0A7485" stroke-width="2"/>
+<text x="44" y="56" font-size="20" font-weight="700" fill="#0A7485">Trên máy người dùng</text>
+<rect x="860" y="20" width="320" height="520" rx="16" fill="#F9FAFB" stroke="#98A2B3" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="884" y="56" font-size="20" font-weight="700" fill="#475467">Máy chủ AI</text>
+<g stroke="#D0D5DD" stroke-width="1.5" fill="#fff">
+<rect x="44" y="90" width="210" height="130" rx="12"/><rect x="314" y="90" width="220" height="130" rx="12" stroke="#C1653F" stroke-width="2.5"/><rect x="594" y="90" width="202" height="130" rx="12"/>
+<rect x="884" y="90" width="272" height="130" rx="12"/><rect x="314" y="290" width="220" height="100" rx="12"/><rect x="44" y="420" width="210" height="96" rx="12"/><rect x="594" y="420" width="202" height="96" rx="12"/><rect x="884" y="420" width="272" height="96" rx="12"/></g>
+<g font-size="18" font-weight="700" fill="#1B2B4B">
+<text x="62" y="122">1. Hồ sơ gốc</text><text x="332" y="122">2. Hook chặn lại</text><text x="612" y="122">4. Bản đã che</text><text x="902" y="122">5. AI chỉ thấy mã</text>
+<text x="332" y="322">3. Người dùng duyệt</text><text x="62" y="452">7. File kết quả</text><text x="612" y="452">6. Ghép số thật</text><text x="902" y="452">AI soạn nội dung</text></g>
+<g font-size="15" fill="#475467">
+<text x="62" y="152">Công ty Sông Mây</text><text x="62" y="176">12.500.000.000 đồng</text><text x="62" y="200">TK 0071 0012 34567</text>
+<text x="332" y="152">Chạy mỗi khi AI</text><text x="332" y="176">mở file hoặc chạy lệnh</text><text x="332" y="200">trong thư mục bảo vệ</text>
+<text x="612" y="152">[TEN_DON_VI_1]</text><text x="612" y="176">[SO_TIEN_1] đồng</text><text x="612" y="200">TK [TAI_KHOAN_1]</text>
+<text x="902" y="152">Claude Code, Codex, Antigravity</text><text x="902" y="176">đọc và xử lý trên mã,</text><text x="902" y="200">không nhận giá trị thật</text>
+<text x="332" y="350">Chỉ hỏi một lần</text><text x="332" y="374">cho mỗi nội dung hồ sơ</text>
+<text x="62" y="480">Word, Excel có số thật,</text><text x="62" y="503">nằm trong ket-qua</text>
+<text x="612" y="480">Bảng mã chỉ lưu</text><text x="612" y="503">trên máy này</text>
+<text x="902" y="480">"Đề nghị thanh toán</text><text x="902" y="503">[SO_TIEN_1] đồng"</text></g>
+<g stroke="#475467" stroke-width="2.5" fill="none" marker-end="url(#m)">
+<path d="M254 155H310"/><path d="M534 155H590"/><path d="M796 155H880"/><path d="M400 220V286"/><path d="M448 290V224"/><path d="M1020 220V416"/><path d="M884 468H800"/><path d="M594 468H258"/></g>
+</svg>

@@ -10,12 +10,13 @@ import docx
 import pytest
 from conftest import BI_MAT
 
+from che_ho_so.gan import gan
 from che_ho_so.lenh import cai
 
 pytestmark = pytest.mark.skipif(not shutil.which("claude"), reason="máy chưa có Claude Code")
 
 
-def chay(g, tmp_path, buoc, cau="Đọc hồ sơ rồi soạn thư", hong=False):
+def chay(g, tmp_path, buoc, cau="Đọc hồ sơ rồi soạn thư", hong=False, tu_dong=False):
     kich_ban, goi = list(buoc), []
 
     class May(BaseHTTPRequestHandler):
@@ -43,7 +44,7 @@ def chay(g, tmp_path, buoc, cau="Đọc hồ sơ rồi soạn thư", hong=False)
 
     may = ThreadingHTTPServer(("127.0.0.1", 0), May)
     threading.Thread(target=may.serve_forever, daemon=True).start()
-    cai(str(g))
+    gan("claude", g) if tu_dong else cai(str(g))
     if hong:
         p = g / ".claude" / "settings.json"
         p.write_text(p.read_text(encoding="utf-8").replace("che_ho_so.khoa", "che_ho_so.khong_co"), encoding="utf-8")

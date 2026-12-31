@@ -1,7 +1,7 @@
 [project]
 name = "che-ho-so"
-version = "0.4.0"
-description = "Che thông tin nhạy cảm trong hợp đồng, biên bản, dự toán ngay trên máy trước khi Claude đọc, và trả lại số thật vào file kết quả"
+version = "0.5.0"
+description = "Che thông tin nhạy cảm trong hợp đồng, biên bản, dự toán ngay trên máy trước khi Claude Code, Codex, Antigravity đọc, và trả lại số thật vào file kết quả"
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "CES AI Security" }]

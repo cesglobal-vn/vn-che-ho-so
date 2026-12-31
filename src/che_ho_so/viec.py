@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import unicodedata
 from pathlib import Path
 
-from . import duyet
+from . import duyet, thu_muc
 from .doc_file import ANH, DUOI, BanDoc, doc
 from .kho import MA, Kho, LoiChe, _khoa_gia_tri, che, khoi_phuc, ma_cua, thanh_so, tim_het
 from .nhan_dien import ten_rieng
@@ -21,18 +22,25 @@ def _khong_dau(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in s if not unicodedata.combining(c))).strip()
 
 
+def goc_ho_so(du_an: Path) -> Path:
+    """Dự án riêng thì hồ sơ nằm trong ho-so-goc; thư mục được bảo vệ tại chỗ thì chính nó là nơi chứa hồ sơ."""
+    c = thu_muc.chuan(du_an)
+    return du_an if any(thu_muc.chuan(v) == c for v in thu_muc.xem().values()) else du_an / GOC
+
+
 def _cac_file(du_an: Path) -> list[Path]:
-    g = du_an / GOC
-    return sorted(p for p in g.rglob("*") if p.is_file() and p.suffix.lower() in DUOI and not p.name.startswith(("~$", ".")))
+    g = goc_ho_so(du_an)
+    return sorted(p for p in g.rglob("*") if p.is_file() and p.suffix.lower() in DUOI and not p.name.startswith(("~$", "."))
+                  and (g != du_an or p.relative_to(g).parts[0] != KET_QUA))
 
 
 def _gan_ma(du_an: Path, b: dict) -> dict[str, Path]:
-    hs = b["ho_so"]
+    hs, g = b["ho_so"], goc_ho_so(du_an)
     for p in _cac_file(du_an):
-        t = p.relative_to(du_an / GOC).as_posix()
+        t = p.relative_to(g).as_posix()
         if t not in hs.values():
             hs[f"HS{1 + max((int(k[2:]) for k in hs), default=0):02d}"] = t
-    return {k: du_an / GOC / t for k, t in hs.items() if (du_an / GOC / t).is_file()}
+    return {k: g / t for k, t in hs.items() if (g / t).is_file()}
 
 
 def liet_ke(du_an: Path) -> list[dict]:
@@ -48,10 +56,16 @@ def chon(du_an: Path, tu_khoa: str) -> tuple[str, Path]:
     with Kho(du_an).mo() as b:
         hs = _gan_ma(du_an, b)
     if not hs:
-        raise LoiChe(f"Thư mục {GOC} chưa có hồ sơ nào.")
+        raise LoiChe("Thư mục chưa có hồ sơ nào đọc được.")
     k = tu_khoa.strip().upper()
     if k in hs:
         return k, hs[k]
+    if re.search(r"[\\/]", tu_khoa):
+        c = thu_muc.chuan(os.path.join(goc_ho_so(du_an), tu_khoa.strip()))
+        for m, p in hs.items():
+            if thu_muc.chuan(p) == c:
+                return m, p
+        raise LoiChe("Không có hồ sơ này, hoặc loại file chưa đọc được. Đọc được: " + ", ".join(sorted(DUOI)))
     tu = [t for t in _khong_dau(tu_khoa).split() if t not in ("file", "ho", "so")]
     diem = {m: sum(t in _khong_dau(p.stem).split() for t in tu) for m, p in hs.items()}
     cao = max(diem.values())
@@ -176,6 +190,21 @@ def doc_da_che(du_an: Path, ho_so: str, phan: int = 1) -> dict:
     if not 1 <= phan <= len(khuc):
         raise LoiChe(f"Hồ sơ có {len(khuc)} phần, không có phần {phan}.")
     return {"ho_so": ma, "phan": phan, "tong_so_phan": len(khuc), "luu_y": luu_y, "noi_dung": khuc[phan - 1]}
+
+
+def ban_che(du_an: Path, duong: str, tm: str) -> Path:
+    """Ghi bản đã che ra file để công cụ đọc file của AI mở thay cho bản gốc."""
+    ma, _, kho, ban = _ban_da_duyet(du_an, os.path.abspath(duong))
+    if ban.bang is not None:
+        than = "\n\n".join(f"## Sheet {t.so}: {_che_doan(kho, t.ten)}\n" + "\n".join(d for _, d in _che_sheet(kho, t)) for t in ban.bang)
+        cach = "# là số đã giấu. Sửa Excel bằng công cụ sua_excel với công thức theo địa chỉ ô."
+    else:
+        than, cach = _che_doan(kho, ban.chu, ban.quet, ban.ep), "Giữ nguyên các mã trong ngoặc vuông. Lưu kết quả bằng công cụ luu_word hoặc luu_excel để có số thật."
+    p = kho.thu_muc / "ban-che" / f"{ma}.md"
+    p.parent.mkdir(exist_ok=True)
+    dau = [f"BẢN ĐÃ CHE. Hồ sơ {ma}, thu_muc {tm}.", cach, *(f"Lưu ý: {x}" for x in ban.luu_y)]
+    p.write_text("\n".join(dau) + "\n\n" + than, encoding="utf-8")
+    return p
 
 
 def _chia(s: str) -> list[str]:

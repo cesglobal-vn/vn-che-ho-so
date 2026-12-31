@@ -1,5 +1,7 @@
 # Che hồ sơ
 
+> **Cảnh báo, 31/12/2026: chưa dùng cho file Excel và hồ sơ thật.** Bản 0.3 còn để lộ một phần đơn giá trong bảng và có trường hợp trả sai số trong Excel. Bản sửa đang được làm. Hiện chỉ nên thử với hồ sơ giả lập.
+
 Để Claude Code làm việc với hợp đồng, biên bản, dự toán mà không nhận được số thật. Mọi bước che chạy trên máy.
 
 > Bản thử nghiệm 0.3. Quy tắc vẫn có thể sót. Chưa dùng cho hồ sơ thật khi chưa tự kiểm tra; không dùng cho hồ sơ thuộc diện mật.

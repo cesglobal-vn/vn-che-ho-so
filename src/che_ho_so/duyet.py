@@ -1,6 +1,7 @@
 """Cửa sổ hỏi người dùng: những chỗ này cần che, đúng chưa? Chạy ở tiến trình riêng, trao đổi qua stdin và stdout."""
 from __future__ import annotations
 
+import bisect
 import json
 import os
 import queue
@@ -20,16 +21,16 @@ TEN_LOAI = {
 }
 
 
-def hoi(ten_file: str, chu: str, muc: list[dict], luu_y: list[str], khong_che: list[str], anh: str | None = None, nghi_ngo: list[str] | None = None) -> dict:
+def hoi(ten_file: str, chu: str, muc: list[dict], luu_y: list[str], khong_che: list[str], anh: str | None = None, nghi_ngo: list[str] | None = None, chu_ai: str = "") -> dict:
     """muc: [{'loai','gia_tri'}]. Trả về {'che': [...], 'khong_che': [...]}. Đóng cửa sổ là không cho đọc."""
     if os.environ.get("CHE_HO_SO_TU_DUYET") == "1":  # chỉ dùng khi chạy kiểm thử
         if mo_hinh.co_san():
-            ra, _ = mo_hinh.mo().communicate(chu.encode())
+            ra, _ = mo_hinh.mo().communicate((chu_ai or chu).encode())
             muc = muc + mo_hinh.loc(chu, muc, json.loads(ra), khong_che)
         return {"che": muc, "khong_che": []}
     r = subprocess.run(
         [sys.executable, "-m", "che_ho_so.duyet"],
-        input=json.dumps({"ten": ten_file, "chu": chu, "muc": muc, "luu_y": luu_y, "khong_che": khong_che, "anh": anh, "nghi_ngo": nghi_ngo or []}).encode(),
+        input=json.dumps({"ten": ten_file, "chu": chu, "muc": muc, "luu_y": luu_y, "khong_che": khong_che, "anh": anh, "nghi_ngo": nghi_ngo or [], "chu_ai": chu_ai or chu}).encode(),
         capture_output=True,
         env={**os.environ, "PYTHONIOENCODING": "utf-8"},
     )
@@ -140,12 +141,22 @@ def _cua_so(dl: dict) -> dict | None:
     muc = [{**m, "bat": True} for m in dl["muc"]]
     dang = {"chay": mo_hinh.co_san()}
 
+    dau_dong = [0]
+    for d in dl["chu"].splitlines(keepends=True):
+        dau_dong.append(dau_dong[-1] + len(d))
+
+    def cho(i: int) -> str:
+        h = bisect.bisect_right(dau_dong, i) - 1
+        return f"{h + 1}.{i - dau_dong[h]}"
+
     def to() -> None:
         vb.tag_remove("che", "1.0", "end")
         for m in muc:
             if m["bat"]:
-                for x in mau_gia_tri(m["gia_tri"]).finditer(dl["chu"]):
-                    vb.tag_add("che", f"1.0+{x.start()}c", f"1.0+{x.end()}c")
+                if "cho" not in m:
+                    m["cho"] = [(cho(x.start()), cho(x.end())) for x in mau_gia_tri(m["gia_tri"]).finditer(dl["chu"])]
+                for x in m["cho"]:
+                    vb.tag_add("che", *x)
         dem.config(text=f"Sẽ che {sum(m['bat'] for m in muc)} mục")
         nut_ok.config(state="disabled" if dang["chay"] else "normal")
 
@@ -205,7 +216,7 @@ def _cua_so(dl: dict) -> dict | None:
             t = threading.Thread(target=doc_tien_do, daemon=True)
             t.start()
             try:
-                tien.stdin.write(dl["chu"].encode())
+                tien.stdin.write(dl["chu_ai"].encode())
                 tien.stdin.close()
                 ra = tien.stdout.read()
                 hop.put(("xong", json.loads(ra) if tien.wait() == 0 else None))

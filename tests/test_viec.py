@@ -18,15 +18,15 @@ def test_word_da_che_het_va_giu_so_ky_thuat(du_an):
 
 
 def test_excel_che_tien_giu_khoi_luong(du_an):
-    r = viec.doc_da_che(du_an, "du toan")
+    assert viec.doc_da_che(du_an, "du toan")["loai"] == "excel"
+    r = viec.doc_excel(du_an, "du toan")
     assert [x for x in BI_MAT if x in het_chu(r)] == []
-    assert "245,6" in r["noi_dung"] and "=B2*C2" in r["noi_dung"]
+    assert "245,6" not in r["noi_dung"] and "=B2*C2" in r["noi_dung"]
 
 
-def test_cung_so_tien_cung_ma_giua_word_va_excel(du_an):
-    viec.doc_da_che(du_an, "trúc lâm")
+def test_excel_khong_dua_so_vao_bang_ma(du_an):
     viec.doc_da_che(du_an, "du toan")
-    assert sum(v.replace(".", "") == "12500000000" for v in Kho(du_an).xem()["ma"].values()) == 1
+    assert not any(m.startswith("SO_TIEN") for m in Kho(du_an).xem()["ma"])
 
 
 def test_ten_file_khong_lo(du_an):
@@ -42,7 +42,7 @@ def test_luu_word_co_so_that(du_an):
 
 
 def test_luu_excel_so_tinh_duoc(du_an):
-    viec.doc_da_che(du_an, "du toan")
+    viec.doc_da_che(du_an, "trúc lâm")
     ma = next(m for m, v in Kho(du_an).xem()["ma"].items() if v.replace(".", "") == "12500000000")
     k = viec.luu_excel(du_an, "tam-ung", json.dumps({"Tạm ứng": [["Mục", "Tiền"], ["Giá trị", f"[{ma}]"], ["Tạm ứng", f"=[{ma}]*0.2"], ["Tỷ lệ", "0.2"], ["Mã", "0312"]]}))
     s = load_workbook(du_an / k["da_luu"])["Tạm ứng"]
@@ -74,12 +74,22 @@ def test_nguoi_dung_tu_choi_thi_khong_gui(du_an, monkeypatch):
 
 
 def test_them_va_bo_cho_che(du_an, monkeypatch):
-    def hoi(ten, chu, muc, luu_y, khong_che, anh=None, nghi_ngo=None):
+    def hoi(ten, chu, muc, luu_y, khong_che, anh=None, nghi_ngo=None, chu_ai=""):
         return {"che": muc + [{"loai": "KHAC", "gia_tri": "Tạm ứng 20%"}], "khong_che": []}
     monkeypatch.setattr(duyet, "hoi", hoi)
     assert "20%" not in viec.doc_da_che(du_an, "trúc lâm")["noi_dung"]
     monkeypatch.setattr(duyet, "hoi", lambda *a: pytest.fail("hồ sơ đã duyệt không được hỏi lại"))
     viec.doc_da_che(du_an, "trúc lâm")
+
+
+def test_ten_moi_nhan_ra_duoc_che_o_moi_cho(du_an):
+    d = docx.Document()
+    d.add_paragraph("HLG cử người giám sát. Gọi tắt là “HLG”.")
+    d.save(du_an / "ho-so-goc" / "ten-tat.docx")
+    viec.doc_da_che(du_an, "ten tat")
+    with Kho(du_an).mo() as b:
+        b["ma"].clear()  # như hồ sơ đã duyệt bằng bản cũ, chưa có quy tắc này
+    assert "HLG" not in viec.doc_da_che(du_an, "ten tat")["noi_dung"]
 
 
 def test_bang_ma_hong_thi_dung(du_an):

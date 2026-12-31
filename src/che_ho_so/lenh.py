@@ -12,7 +12,8 @@ HUONG_DAN = f"""# Dự án có che hồ sơ
 - Hồ sơ gốc ở `{GOC}/` bị khóa. Đọc bằng công cụ `doc_ho_so`, không dùng Read, Bash hay PowerShell.
 - Nội dung đọc được có mã như `[SO_TIEN_1]`. Giữ nguyên mã, không đoán và không hỏi giá trị thật.
 - Lưu kết quả bằng `luu_word` hoặc `luu_excel`; công cụ tự trả số thật vào file trong `{KET_QUA}/`.
-- Cần tính tiền: viết công thức Excel, ví dụ `=[SO_TIEN_1]*0.2`. Không tự tính từ mã.
+- Excel: số tiền hiện là `#`. Đọc bằng `doc_excel`, viết công thức theo địa chỉ ô rồi gọi `sua_excel`; file gốc giữ nguyên.
+- Cần tính tiền từ Word, PDF: viết công thức Excel, ví dụ `=[SO_TIEN_1]*0.2`. Không tự tính từ mã.
 - File nháp không chứa thông tin thật đặt ở `{LAM_VIEC}/`.
 """
 
@@ -29,7 +30,7 @@ def cai(thu_muc: str) -> None:
     cai_dat = {
         "enabledMcpjsonServers": ["che-ho-so"],
         "permissions": {
-            "allow": ["mcp__che-ho-so__liet_ke_ho_so", "mcp__che-ho-so__doc_ho_so", "mcp__che-ho-so__luu_word", "mcp__che-ho-so__luu_excel"],
+            "allow": ["mcp__che-ho-so__liet_ke_ho_so", "mcp__che-ho-so__doc_ho_so", "mcp__che-ho-so__doc_excel", "mcp__che-ho-so__sua_excel", "mcp__che-ho-so__luu_word", "mcp__che-ho-so__luu_excel"],
             "deny": ["Bash", "PowerShell", "Monitor", "WebFetch", f"Read(./{GOC}/**)", f"Read(./{KET_QUA}/**)", "Read(~/.che-ho-so/**)"],
         },
         "hooks": {"PreToolUse": [{"matcher": "*", **hook[0]}], "UserPromptSubmit": hook},

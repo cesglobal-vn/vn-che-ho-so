@@ -135,6 +135,10 @@ def tim(chu: str, bao=lambda xong, tong: None) -> list[tuple[int, int, str, floa
 DANH_XUNG = re.compile(r"^(?:ông|bà|anh|chị|chú|cô|KS|ThS|KTS|TS|TK|STK|MST|số)\b[.:]?\s*", re.I)
 
 
+# Model hay gợi ý nhầm tiêu chuẩn và cách gọi chung trong hợp đồng.
+THUONG = re.compile(r"(?:TCVN|TCXD\w*|QCVN|ISO|ASTM|JIS|BS|EN)\b[\w\s:.\-/]*|bên [a-d]|(?:giá trị )?hợp đồng|chủ đầu tư|nhà thầu|[A-Z]{1,3}\d{1,7}(?::[A-Z]{1,3}\d{1,7})?", re.I)
+
+
 def loc(chu: str, da_co: list[dict], goi: list[dict], khong_che: list[str]) -> list[dict]:
     """Bỏ gợi ý mà quy tắc đã che trọn, gợi ý trùng và chỗ người dùng từng nói không cần che."""
     from .kho import _khoa_gia_tri
@@ -147,8 +151,10 @@ def loc(chu: str, da_co: list[dict], goi: list[dict], khong_che: list[str]) -> l
     thay, ra = {_khoa_gia_tri(v) for v in khong_che}, []
     for g in goi:
         v = " ".join(DANH_XUNG.sub("", g["gia_tri"]).split()).strip(" .,;:()")
-        if len(v) < 2 or _khoa_gia_tri(v) in thay:
+        if len(v) < 2 or THUONG.fullmatch(v) or _khoa_gia_tri(v) in thay:
             continue
+        if g["loai"] == "SO_TIEN" and not re.search(r"\d|mươi|mười|trăm|nghìn|triệu|tỷ", v, re.I):
+            continue  # "Thành tiền", "đơn giá" chỉ là tiêu đề
         cho = list(mau_gia_tri(v).finditer(chu))
         chu_that = [i for x in cho for i in range(x.start(), x.end()) if chu[i].isalnum()]
         if chu_that and not all(kin[i] for i in chu_that):

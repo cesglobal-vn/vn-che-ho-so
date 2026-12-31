@@ -1,12 +1,12 @@
 [project]
 name = "che-ho-so"
-version = "0.3.0"
+version = "0.4.0"
 description = "Che thông tin nhạy cảm trong hợp đồng, biên bản, dự toán ngay trên máy trước khi Claude đọc, và trả lại số thật vào file kết quả"
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "CES AI Security" }]
 requires-python = ">=3.10"
-dependencies = ["mcp>=2.3,<3", "openpyxl>=3.1,<4", "python-docx>=1.1", "pypdfium2>=4.30", "tesserocr>=2.9,<3", "pillow>=10", "numpy>=1.26"]
+dependencies = ["mcp>=2.3,<3", "openpyxl>=3.1,<4", "python-docx>=1.1", "lxml>=4.9", "pypdfium2>=4.30", "tesserocr>=2.9,<3", "pillow>=10", "numpy>=1.26"]
 
 [project.optional-dependencies]
 model = ["onnxruntime>=1.20", "tokenizers>=0.20,<1"]

@@ -1,10 +1,6 @@
 # Che hồ sơ
 
-> **Cảnh báo, 31/12/2026: chưa dùng cho file Excel và hồ sơ thật.** Bản 0.3 còn để lộ một phần đơn giá trong bảng và có trường hợp trả sai số trong Excel. Bản sửa đang được làm. Hiện chỉ nên thử với hồ sơ giả lập.
-
-Để Claude Code làm việc với hợp đồng, biên bản, dự toán mà không nhận được số thật. Mọi bước che chạy trên máy.
-
-> Bản thử nghiệm 0.3. Quy tắc vẫn có thể sót. Chưa dùng cho hồ sơ thật khi chưa tự kiểm tra; không dùng cho hồ sơ thuộc diện mật.
+> **Bản thử nghiệm 0.4. Chưa dùng cho hồ sơ thật khi chưa tự kiểm tra**, không dùng cho hồ sơ thuộc diện mật. Công cụ mới được thử bằng hồ sơ giả lập. Tên riêng vẫn có thể sót, người duyệt cần đọc cả văn bản trước khi bấm Đồng ý.
 
 ## Cách hoạt động
 
@@ -12,6 +8,7 @@
 2. Claude gọi công cụ `doc_ho_so`. Công cụ đọc file trên máy và thay thông tin nhạy cảm bằng mã như `[SO_TIEN_1]`.
 3. Hồ sơ mới sẽ hiện một cửa sổ để người dùng thêm, bớt chỗ che và bấm đồng ý. Hồ sơ đã duyệt thì không hỏi lại.
 4. Claude làm việc trên mã, rồi gọi `luu_word` hoặc `luu_excel`. File trong `ket-qua` có số thật.
+5. Với Excel, số chỉ hiện là `#`. Claude viết công thức theo địa chỉ ô, công cụ ghi vào **bản sao của file gốc**, định dạng giữ nguyên, số thật không rời khỏi file.
 
 Phần khóa (hook `PreToolUse`) chặn Claude mở thẳng hồ sơ gốc, chạy Bash, PowerShell và dùng công cụ khác. Phần khóa bị hỏng thì Claude cũng bị chặn.
 
@@ -77,11 +74,20 @@ Model [GLiNER PII bản nén](https://huggingface.co/blinzl/gliner_multi_pii-v1-
 
 | Loại | Ghi chú |
 |---|---|
-| Word `.docx` | Không đọc ảnh, hộp chữ, ghi chú; công cụ sẽ báo |
-| Excel `.xlsx` | Bỏ qua sheet ẩn; số trong cột tiền và số từ 100.000 được che |
-| PDF có chữ | |
+| Word `.docx` | Bảng có cột tiền thì che mọi số, trừ STT và khối lượng; bảng không có tiêu đề thì che hết số. Không đọc ảnh, ghi chú, số điều khoản đánh tự động; công cụ sẽ báo |
+| Excel `.xlsx`, `.xlsm` | Sheet có chữ về tiền thì mọi số thành `#`, trừ số thứ tự. Sheet không có chữ về tiền thì hiện thêm số ở cột khối lượng, số lượng. Bỏ qua sheet ẩn |
+| PDF có chữ | Số có dấu phân cách nghìn được che. Trong bảng giá, số có một hoặc hai chữ số có thể lộ; công cụ sẽ báo |
+| `.doc`, `.xls` | Chưa đọc. Mở bằng Word, Excel rồi lưu thành `.docx`, `.xlsx` |
 | PDF scan, ảnh `.jpg` `.png` `.tif` | Đọc chữ bằng Tesseract trên máy, xem mục dưới |
 | `.txt`, `.md`, `.csv` | |
+
+## Sửa Excel
+
+`sua_excel` chỉ thay đúng những ô được yêu cầu trong bản sao; ảnh, biểu đồ, macro, ô gộp và các ô khác giữ nguyên. Có thể thêm sheet tổng hợp mới.
+
+- Công thức được tính khi mở bằng Excel. Claude không thấy kết quả, nên người dùng cần mở file kiểm tra.
+- Từ chối: hàm gửi dữ liệu ra ngoài (`WEBSERVICE`, `HYPERLINK`...), liên kết file khác, công thức mảng, tiêu đề của bảng dạng Table, ô giữa vùng gộp.
+- Chưa sửa được trên file Word gốc: `luu_word` tạo file mới.
 
 ## File scan
 
@@ -97,7 +103,10 @@ Model [GLiNER PII bản nén](https://huggingface.co/blinzl/gliner_multi_pii-v1-
 - Quy tắc nhận diện không bắt được hết, nhất là tên riêng đứng một mình. Người duyệt cần đọc cả văn bản.
 - Tin nhắn có số tài khoản, số tiền, email, số hợp đồng hoặc `@file` bị chặn. Tên riêng chưa có trong bảng mã thì không bị chặn.
 - File đính kèm bị chặn từ Claude Code 2.1.348. Bản cũ hơn không báo cho hook biết có đính kèm.
-- Khối lượng, tỷ lệ và ngày tháng không được che.
+- Khối lượng, tỷ lệ trong văn bản và ngày tháng không được che.
+- Thử ngày 31/12/2026 trên 6 hồ sơ giả lập, có model, không có người duyệt: sót 1 trên 112 số tiền, 8 trên 67 tên riêng, 1 trên 22 mã số. Một phần quy tắc đã được chỉnh sau khi xem lỗi trên chính bộ này, nên hồ sơ thật có thể sót nhiều hơn.
+- Tên gọi trống như "gửi Nam", "Kiệt làm" hay bị sót nhất. Biên bản họp cần đọc kỹ nhất.
+- Số kiểu "85,125" không rõ là hàng nghìn hay số lẻ thì công cụ báo lỗi, không tự đoán.
 - Bảng đối chiếu mã nằm ở `~/.che-ho-so`, lưu dạng chữ thường, chưa mã hóa.
 - Phần khóa chỉ dành cho Claude Code. Chưa có cho Codex và Antigravity.
 

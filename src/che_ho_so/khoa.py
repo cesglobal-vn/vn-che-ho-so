@@ -11,7 +11,7 @@ LAM_VIEC = "lam-viec"
 CHO_QUA = {"TodoWrite", "TaskCreate", "TaskUpdate", "TaskGet", "TaskList", "AskUserQuestion", "ToolSearch", "ExitPlanMode",
            "EnterPlanMode", "Agent", "Task", "SubagentHandback"}
 FILE = {"Read": "file_path", "Write": "file_path", "Edit": "file_path", "NotebookEdit": "notebook_path", "Grep": "path", "Glob": "path"}
-CACH = "Hãy dùng công cụ che-ho-so: liet_ke_ho_so, doc_ho_so, luu_word, luu_excel."
+CACH = "Hãy dùng công cụ che-ho-so: liet_ke_ho_so, doc_ho_so, doc_excel, sua_excel, luu_word, luu_excel."
 
 
 def ly_do_chan(d: dict, du_an: str) -> str | None:

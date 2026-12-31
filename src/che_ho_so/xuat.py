@@ -8,9 +8,11 @@ from pathlib import Path
 def word(md: str, p: Path) -> None:
     import docx
     from docx.oxml.ns import qn
-    from docx.shared import Pt
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.shared import Mm, Pt
 
     t = docx.Document()
+    t.sections[0].page_width, t.sections[0].page_height = Mm(210), Mm(297)
     for ten in ("Normal", "Heading 1", "Heading 2", "Heading 3"):
         f = t.styles[ten].font
         f.name = "Times New Roman"
@@ -42,10 +44,12 @@ def word(md: str, p: Path) -> None:
                 for r, h in enumerate(bang):
                     for c, v in enumerate(h):
                         chu(b.cell(r, c).paragraphs[0], f"**{v}**" if r == 0 and v and "**" not in v else v)
+                        if r and re.fullmatch(r"[*\s]*-?\d[\d.,]*(?:\s*(?:đ|đồng|VNĐ))?[*\s]*", v):
+                            b.cell(r, c).paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
                 t.add_paragraph()
             continue
-        if m := re.match(r"(#{1,3})\s+(.*)", d):
-            chu(t.add_heading(level=len(m[1])), m[2])
+        if m := re.match(r"(#{1,6})\s+(.*)", d):
+            chu(t.add_heading(level=min(3, len(m[1]))), m[2])
         elif m := re.match(r"\s*[-*]\s+(.*)", d):
             chu(t.add_paragraph(style="List Bullet"), m[1])
         elif m := re.match(r"\s*\d+[.)]\s+(.*)", d):
@@ -64,7 +68,7 @@ def excel(sheets: dict[str, list[list]], p: Path) -> None:
     wb = Workbook()
     wb.remove(wb.active)
     for ten, hang in sheets.items():
-        ws = wb.create_sheet(re.sub(r"[\[\]:*?/\\]", "-", ten)[:31] or "Sheet")
+        ws = wb.create_sheet(ten)
         rong: dict[int, int] = {}
         for h in hang:
             ws.append(h)
@@ -75,7 +79,7 @@ def excel(sheets: dict[str, list[list]], p: Path) -> None:
         for h in ws.iter_rows():
             for o in h:
                 if isinstance(o.value, (int, float)) or (isinstance(o.value, str) and o.value.startswith("=")):
-                    o.number_format = "#,##0.##" if isinstance(o.value, float) else "#,##0"
+                    o.number_format = "#,##0.00" if isinstance(o.value, float) or "/" in str(o.value) else "#,##0"
         for c, r in rong.items():
             ws.column_dimensions[get_column_letter(c)].width = r
     wb.save(p)

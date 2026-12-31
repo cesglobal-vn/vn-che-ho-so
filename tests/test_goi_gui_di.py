@@ -72,10 +72,12 @@ def test_doc_trom_bi_chan_va_cong_cu_chi_gui_ma(du_an, tmp_path):
         ("mcp__che-ho-so__doc_ho_so", {"ho_so": "HS01"}),
         ("mcp__che-ho-so__luu_word", {"ten_file": "thu", "noi_dung": "# Thư\n\nĐề nghị trả [SO_TIEN_1]."}),
         ("Read", {"file_path": str(du_an / "ket-qua" / "thu.docx")}),
+        ("mcp__che-ho-so__doc_excel", {"ho_so": "HS01"}),
+        ("mcp__che-ho-so__sua_excel", {"ho_so": "HS01", "ten_file": "dt", "thay_doi": json.dumps([{"sheet": 1, "o": "D4", "gia_tri": "=SUM(D2:D3)"}])}),
     ])
-    assert len(r["kq"]) == 8, r["ra"]
+    assert len(r["kq"]) == 10, r["ra"]
     assert r["lot"] == []
-    assert "[SO_TIEN_" in r["kq"][4] and "[SO_TIEN_" in r["kq"][5]
+    assert "[SO_TIEN_" in r["kq"][4] and "C: #" in r["kq"][5] and "=B2*C2" in r["kq"][8] and "da_luu" in r["kq"][9]
     chu = "\n".join(p.text for p in docx.Document(du_an / "ket-qua" / "thu.docx").paragraphs)
     assert "[SO_TIEN_1]" not in chu and any(c.isdigit() for c in chu)
 

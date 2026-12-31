@@ -1,8 +1,8 @@
-﻿# Cài công cụ che hồ sơ cho Claude Code trên Windows. Không cần quyền quản trị, không đụng Python có sẵn.
+﻿# Cài CES DocShield cho Claude Code trên Windows. Không cần quyền quản trị, không đụng Python có sẵn.
 param(
   [string]$DuAn = (Join-Path $HOME 'ho-so-an-toan'),
   [string]$NoiCai = (Join-Path $HOME '.che-ho-so'),
-  [string]$Nguon = 'https://github.com/cesglobal-vn/vn-che-ho-so/archive/refs/heads/main.zip',
+  [string]$Nguon = 'https://github.com/cesglobal-vn/ces-docshield/archive/refs/heads/main.zip',
   [switch]$KhongModel
 )
 $ErrorActionPreference = 'Stop'

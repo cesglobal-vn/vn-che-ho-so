@@ -1,4 +1,4 @@
-# Che hồ sơ
+# CES DocShield: che thông tin hồ sơ trước khi Claude đọc
 
 > **Bản thử nghiệm 0.4. Chưa dùng cho hồ sơ thật khi chưa tự kiểm tra**, không dùng cho hồ sơ thuộc diện mật. Công cụ mới được thử bằng hồ sơ giả lập. Tên riêng vẫn có thể sót, người duyệt cần đọc cả văn bản trước khi bấm Đồng ý.
 
@@ -17,7 +17,7 @@ Phần khóa (hook `PreToolUse`) chặn Claude mở thẳng hồ sơ gốc, ch�
 Mở Claude Code, dán câu sau:
 
 ```text
-Cài công cụ che hồ sơ cho tôi theo mục "Hướng dẫn cho Claude" trong README của https://github.com/cesglobal-vn/vn-che-ho-so
+Cài CES DocShield cho tôi theo mục "Hướng dẫn cho Claude" trong README của https://github.com/cesglobal-vn/ces-docshield
 ```
 
 Claude tải bộ cài, chạy và báo kết quả kiểm tra. Cần mạng, khoảng 1 GB ổ đĩa trống, Claude Code từ 2.1.295. Không cần cài Python trước, không cần quyền quản trị, không cần card màn hình.
@@ -38,7 +38,7 @@ Người dùng nhờ cài thì làm đúng các bước sau, không tự viết 
 1. Windows, chạy bằng PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/cesglobal-vn/vn-che-ho-so/main/cai-dat.ps1 -OutFile "$HOME\cai-dat-che-ho-so.ps1"
+irm https://raw.githubusercontent.com/cesglobal-vn/ces-docshield/main/cai-dat.ps1 -OutFile "$HOME\cai-dat-che-ho-so.ps1"
 ```
 
 ```powershell
@@ -50,7 +50,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\cai-dat-che-ho-so.ps1
 2. macOS (chưa thử trên máy thật, báo trước cho người dùng):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/cesglobal-vn/vn-che-ho-so/main/cai-dat.sh -o ~/cai-dat-che-ho-so.sh && sh ~/cai-dat-che-ho-so.sh
+curl -fsSL https://raw.githubusercontent.com/cesglobal-vn/ces-docshield/main/cai-dat.sh -o ~/cai-dat-che-ho-so.sh && sh ~/cai-dat-che-ho-so.sh
 ```
 
 3. Đọc phần kiểm tra ở cuối. Có dòng `[LỖI]` hoặc `CHƯA DÙNG ĐƯỢC` thì nói rõ là chưa dùng được, không tự sửa cài đặt khóa. Chỉ có dòng `[BỎ QUA]` thì vẫn dùng được, độ chính xác thấp hơn.

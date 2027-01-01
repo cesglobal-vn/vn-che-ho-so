@@ -1,8 +1,8 @@
-﻿# Cài CES DocShield trên Windows cho Claude Code, Codex, Antigravity. Không cần quyền quản trị, không đụng Python có sẵn.
+﻿# Cài VN DocShield trên Windows cho Claude Code, Codex, Antigravity. Không cần quyền quản trị, không đụng Python có sẵn.
 param(
   [string]$DuAn = (Join-Path $HOME 'ho-so-an-toan'),
   [string]$NoiCai = (Join-Path $HOME '.che-ho-so'),
-  [string]$Nguon = 'https://github.com/cesglobal-vn/ces-docshield/archive/refs/heads/main.zip',
+  [string]$Nguon = 'https://github.com/andyluu98/vn-docshield/archive/refs/heads/main.zip',
   [string]$BaoVe,
   [switch]$KhongModel
 )

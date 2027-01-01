@@ -1,4 +1,4 @@
-# CES DocShield
+# VN DocShield
 
 **Che thông tin nhạy cảm trong hợp đồng, báo giá, dự toán ngay trên máy, trước khi AI đọc.** Dùng được với Claude Code, Codex và Antigravity.
 
@@ -8,7 +8,7 @@ AI nhận nội dung có mã như `[SO_TIEN_1]`, `[TEN_DON_VI_2]` và làm việ
 
 ## Cơ chế hoạt động
 
-![Sơ đồ cơ chế hoạt động của CES DocShield](hinh/01_co-che.svg)
+![Sơ đồ cơ chế hoạt động của VN DocShield](hinh/01_co-che.svg)
 
 1. Người dùng khai báo một lần các thư mục chứa hồ sơ quan trọng. File giữ nguyên vị trí.
 2. Hook tự chạy mỗi khi AI định mở file hoặc chạy lệnh, dù phiên làm việc được mở ở thư mục nào.
@@ -43,7 +43,7 @@ Hook của Codex **không chạy** cho tới khi được tin cậy bằng `/hoo
 Mở Claude Code, Codex hoặc Antigravity, dán câu sau và thay đường dẫn bằng thư mục hồ sơ của mình:
 
 ```text
-Cài CES DocShield cho tôi theo mục "Hướng dẫn cho AI" trong README của https://github.com/cesglobal-vn/ces-docshield. Thư mục cần bảo vệ: D:\Hop-dong
+Cài VN DocShield cho tôi theo mục "Hướng dẫn cho AI" trong README của https://github.com/andyluu98/vn-docshield. Thư mục cần bảo vệ: D:\Hop-dong
 ```
 
 Yêu cầu: mạng Internet, khoảng 1 GB ổ đĩa trống, Claude Code từ 2.1.295 nếu dùng Claude Code. Không cần cài Python trước, không cần quyền quản trị, không cần card màn hình.
@@ -57,11 +57,11 @@ Người dùng nhờ cài thì làm đúng các bước sau, không tự viết 
 3. Windows, chạy bằng PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/cesglobal-vn/ces-docshield/main/cai-dat.ps1 -OutFile "$HOME\cai-dat-ces-docshield.ps1"
+irm https://raw.githubusercontent.com/andyluu98/vn-docshield/main/cai-dat.ps1 -OutFile "$HOME\cai-dat-vn-docshield.ps1"
 ```
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\cai-dat-ces-docshield.ps1" -BaoVe "D:\Hop-dong"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\cai-dat-vn-docshield.ps1" -BaoVe "D:\Hop-dong"
 ```
 
    Lệnh thứ hai tải khoảng 550 MB: chạy nền hoặc đặt thời gian chờ 10 phút. Máy yếu hoặc mạng chậm thì thêm `-KhongModel`.
@@ -69,7 +69,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\cai-dat-ces-docshield
 4. macOS (chưa thử trên máy thật, báo trước cho người dùng):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/cesglobal-vn/ces-docshield/main/cai-dat.sh -o ~/cai-dat-ces-docshield.sh && BAO_VE="$HOME/Documents/Hop-dong" sh ~/cai-dat-ces-docshield.sh
+curl -fsSL https://raw.githubusercontent.com/andyluu98/vn-docshield/main/cai-dat.sh -o ~/cai-dat-vn-docshield.sh && BAO_VE="$HOME/Documents/Hop-dong" sh ~/cai-dat-vn-docshield.sh
 ```
 
 5. Đọc kết quả. Có dòng `[LỖI]`, `LỖI:` hoặc `CHƯA DÙNG ĐƯỢC` thì nói rõ là chưa dùng được, không tự sửa cài đặt khóa. Chỉ có dòng `[BỎ QUA]` thì vẫn dùng được, độ chính xác thấp hơn.
@@ -231,4 +231,4 @@ uv run pytest
 
 ## Tác giả
 
-CES AI Security, CES Global. Giấy phép MIT. Model GLiNER PII do urchade và blinzl phát hành, bộ đọc chữ tiếng Việt của dự án Tesseract; cả hai theo Apache-2.0, được tải riêng khi cài.
+Andy Luu ([andyluu98](https://github.com/andyluu98)). Giấy phép MIT. Model GLiNER PII do urchade và blinzl phát hành, bộ đọc chữ tiếng Việt của dự án Tesseract; cả hai theo Apache-2.0, được tải riêng khi cài.

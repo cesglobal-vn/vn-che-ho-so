@@ -1,9 +1,9 @@
 #!/bin/sh
-# Cài CES DocShield trên macOS cho Claude Code, Codex, Antigravity. Chưa thử trên máy Mac thật.
+# Cài VN DocShield trên macOS cho Claude Code, Codex, Antigravity. Chưa thử trên máy Mac thật.
 set -eu
 DU_AN="${1:-$HOME/ho-so-an-toan}"
 NOI="$HOME/.che-ho-so"
-NGUON="${NGUON:-https://github.com/cesglobal-vn/ces-docshield/archive/refs/heads/main.zip}"
+NGUON="${NGUON:-https://github.com/andyluu98/vn-docshield/archive/refs/heads/main.zip}"
 UV="$(command -v uv || true)"
 [ -n "$UV" ] || UV="$HOME/.local/bin/uv"
 [ -x "$UV" ] || curl -LsSf https://astral.sh/uv/install.sh | sh

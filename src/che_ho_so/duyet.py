@@ -52,7 +52,7 @@ def _cua_so(dl: dict) -> dict | None:
 
     kq: dict = {}
     g = tk.Tk()
-    g.title("CES DocShield: kiểm tra trước khi AI đọc")
+    g.title("VN DocShield: kiểm tra trước khi AI đọc")
     k = g.winfo_fpixels("1i") / 96  # màn hình phóng to 125%, 150%, 200%
     rong, cao = min(int(1120 * k), g.winfo_screenwidth() - 80), min(int(700 * k), g.winfo_screenheight() - 140)
     g.geometry(f"{rong}x{cao}+{(g.winfo_screenwidth() - rong) // 2}+30")
